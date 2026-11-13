@@ -12,3 +12,66 @@ datasource db {
   provider = "postgresql"
 }
 
+enum StatusAgendamento {
+  AGENDADO
+  CANCELADO
+  REALIZADO
+}
+
+model Paciente {
+  id         String   @id @default(cuid())
+  nome       String
+  email      String   @unique
+  senhaHash  String
+  cpf        String?  @unique
+  nascimento DateTime?
+  criadoEm   DateTime @default(now())
+
+  agendamentos Agendamento[]
+}
+
+model Medico {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  crm       String   @unique
+  criadoEm  DateTime @default(now())
+
+  agendamentos Agendamento[]
+}
+
+model Agendamento {
+  id          String            @id @default(cuid())
+  pacienteId  String
+  medicoId    String
+  dataHora    DateTime
+  status      StatusAgendamento @default(AGENDADO)
+  criadoEm    DateTime          @default(now())
+
+  paciente    Paciente     @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  medico      Medico       @relation(fields: [medicoId], references: [id], onDelete: Cascade)
+  atendimento Atendimento?
+
+  @@index([pacienteId])
+  @@index([medicoId])
+}
+
+model Atendimento {
+  id            String   @id @default(cuid())
+  agendamentoId String   @unique
+  observacoes   String?
+  realizadoEm   DateTime @default(now())
+
+  agendamento Agendamento @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  receita     Receita?
+}
+
+model Receita {
+  id            String   @id @default(cuid())
+  atendimentoId String   @unique
+  conteudo      String
+  emitidaEm     DateTime @default(now())
+
+  atendimento Atendimento @relation(fields: [atendimentoId], references: [id], onDelete: Cascade)
+}
