@@ -12,66 +12,133 @@ datasource db {
   provider = "postgresql"
 }
 
-enum StatusAgendamento {
-  AGENDADO
-  CANCELADO
-  REALIZADO
+enum AppointmentStatus {
+  SCHEDULED
+  CANCELED
+  COMPLETED
 }
 
-model Paciente {
-  id         String   @id @default(cuid())
-  nome       String
-  email      String   @unique
-  senhaHash  String
-  cpf        String?  @unique
-  nascimento DateTime?
-  criadoEm   DateTime @default(now())
+// ---------- Better Auth ----------
 
-  agendamentos Agendamento[]
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  patient       Patient?
+  doctor        Doctor?
+
+  @@unique([email])
+  @@map("user")
 }
 
-model Medico {
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Domain ----------
+
+model Patient {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cpf         String?   @unique
+  birthDate   DateTime?
+  createdAt   DateTime  @default(now())
+
+  appointments Appointment[]
+}
+
+model Doctor {
   id        String   @id @default(cuid())
-  nome      String
-  email     String   @unique
-  senhaHash String
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   crm       String   @unique
-  criadoEm  DateTime @default(now())
+  createdAt DateTime @default(now())
 
-  agendamentos Agendamento[]
+  appointments Appointment[]
 }
 
-model Agendamento {
-  id          String            @id @default(cuid())
-  pacienteId  String
-  medicoId    String
-  dataHora    DateTime
-  status      StatusAgendamento @default(AGENDADO)
-  criadoEm    DateTime          @default(now())
+model Appointment {
+  id        String            @id @default(cuid())
+  patientId String
+  doctorId  String
+  scheduledAt DateTime
+  status    AppointmentStatus @default(SCHEDULED)
+  createdAt DateTime          @default(now())
 
-  paciente    Paciente     @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
-  medico      Medico       @relation(fields: [medicoId], references: [id], onDelete: Cascade)
-  atendimento Atendimento?
+  patient     Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor      Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  encounter   Encounter?
 
-  @@index([pacienteId])
-  @@index([medicoId])
+  @@index([patientId])
+  @@index([doctorId])
 }
 
-model Atendimento {
+model Encounter {
   id            String   @id @default(cuid())
-  agendamentoId String   @unique
-  observacoes   String?
-  realizadoEm   DateTime @default(now())
+  appointmentId String   @unique
+  notes         String?
+  completedAt   DateTime @default(now())
 
-  agendamento Agendamento @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
-  receita     Receita?
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  prescription Prescription?
 }
 
-model Receita {
-  id            String   @id @default(cuid())
-  atendimentoId String   @unique
-  conteudo      String
-  emitidaEm     DateTime @default(now())
+model Prescription {
+  id          String   @id @default(cuid())
+  encounterId String   @unique
+  content     String
+  issuedAt    DateTime @default(now())
 
-  atendimento Atendimento @relation(fields: [atendimentoId], references: [id], onDelete: Cascade)
+  encounter Encounter @relation(fields: [encounterId], references: [id], onDelete: Cascade)
 }
