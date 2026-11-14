@@ -6,4 +6,15 @@ export const auth = betterAuth({
     database: prismaAdapter(prisma, {
         provider: "postgresql", // or "mysql", "sqlite", ...etc
     }),
+    emailAndPassword: {enabled: true, minPasswordLength: 6},
+    user: {
+        additionalFields: {
+            role:{
+                type: "string",
+                required: false,
+                defaultValue: "PATIENT",
+                input: false
+            }
+        }
+    }
 });

@@ -18,6 +18,11 @@ enum AppointmentStatus {
   COMPLETED
 }
 
+enum Role {
+  MEDIC
+  PATIENT
+}
+
 // ---------- Better Auth ----------
 
 model User {
@@ -28,6 +33,7 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  Role          Role @default(PATIENT)
   sessions      Session[]
   accounts      Account[]
   patient       Patient?
