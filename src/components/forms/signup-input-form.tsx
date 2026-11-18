@@ -53,14 +53,14 @@ export default function RegisterForm() {
       name: data.name,
       email: data.email, 
       password: data.password,
-      callbackURL: "/dashboard"
+      callbackURL: "/signin"
     }, {
       onRequest() {
         setLoading(true)
       },
       onSuccess() {
         setLoading(false)
-        return redirect("/dashboard")
+        return redirect("/signin")
       },
       onError(context) {
         setLoading(false)

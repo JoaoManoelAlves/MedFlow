@@ -5,11 +5,12 @@ import { ReactNode } from "react"
 
 export default async function MedicsLayout({children}: { children: ReactNode}) {
     const session = await auth.api.getSession({
-        headers: await headers(),
+      headers: await headers(),
     })
     if(!session) {
-        redirect("/signin")
+      redirect("/signin")
     }
+    if(session.user.role !== "MEDIC") redirect('/pacient/dashboard')
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       {children}

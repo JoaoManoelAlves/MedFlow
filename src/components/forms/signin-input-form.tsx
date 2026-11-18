@@ -22,8 +22,8 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
-import { redirect } from "next/navigation";
-
+import { getUserRole } from "@/components/actions/get-user-role";
+import { useRouter } from "next/navigation";
 const formSchema = z.object({
   email: z.email("Endereço de e-mail inválido."),
   password: z
@@ -34,6 +34,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>
 
 export default function LoginForm() {
+  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -44,24 +45,32 @@ export default function LoginForm() {
   })
 
   async function onSubmit(data: FormData) {
-    await authClient.signIn.email({
-          email: data.email, 
-          password: data.password,
-          callbackURL: "/dashboard"
-        }, {
-          onRequest() {
-            setLoading(true)
-          },
-          onSuccess() {
-            setLoading(false)
-            return redirect("/dashboard")
-          },
-          onError(context) {
-            setLoading(false)
-            console.log(context.error)
-          }
-        });
-  }
+  await authClient.signIn.email(
+    {
+      email: data.email,
+      password: data.password,
+    },
+    {
+      onRequest() {
+        setLoading(true)
+      },
+      async onSuccess() {
+        const role = await getUserRole()
+        setLoading(false)
+
+        if (role === "MEDIC") {
+          router.push("/medic/dashboard")
+        } else {
+          router.push("/patient/dashboard")
+        }
+      },
+      onError(context) {
+        setLoading(false)
+        console.log(context.error)
+      },
+    }
+  )
+}
 
   return (
     <Card className="w-full sm:max-w-md">
