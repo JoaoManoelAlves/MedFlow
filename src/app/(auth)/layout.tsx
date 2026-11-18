@@ -8,12 +8,13 @@ export default async function AuthLayout({children}: { children: ReactNode}) {
         headers: await headers(),
     })
 
-    const userRole = session?.user.role
-
-    if (userRole === "PATIENT") {
-        return redirect("/patient")
-    }else{
-        return redirect("/medics")
+    if(session){  
+      const userRole = session?.user.role
+      if (userRole === "PATIENT") {
+        redirect("/patient")
+      }else{
+        redirect("/medics")
+      }
     }
 
   return (
