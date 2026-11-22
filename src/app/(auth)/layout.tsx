@@ -11,9 +11,9 @@ export default async function AuthLayout({children}: { children: ReactNode}) {
     if(session){  
       const userRole = session?.user.role
       if (userRole === "PATIENT") {
-        redirect("/patient")
+        redirect("/patient/dashboard")
       }else{
-        redirect("/medics")
+        redirect("/medic/dashboard")
       }
     }
 
