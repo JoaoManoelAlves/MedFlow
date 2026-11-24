@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
@@ -46,8 +47,7 @@ export default async function PatientMePage() {
     },
   });
 
-  // 3) ONBOARDING: logou, mas ainda não criou o perfil de paciente.
-  //if (!patient) redirect("/patient/onboarding");
+  if (!patient) redirect("/patient/onboard");
 
   // 4) UI: dados em lista simples dentro de dois cards.
   return (
@@ -58,6 +58,13 @@ export default async function PatientMePage() {
           Seus dados cadastrados no sistema.
         </p>
       </header>
+
+      <Link
+        href="/patient/dashboard"
+        className="inline-block text-sm font-medium text-primary underline underline-offset-4"
+      >
+        Agendar consulta
+      </Link>
 
       {/* Dados da conta (vêm da tabela User, gerenciada pelo Better Auth) */}
       <Card>
