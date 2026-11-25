@@ -1,34 +1,59 @@
-"use client";
+"use client"
 
-import { useActionState } from "react";
+import { useForm } from "react-hook-form"
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { createPatient, type OnboardingState } from "@/components/actions/onboard-patients";
+import { createPatient } from "@/components/actions/onboard-patients"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+
+type OnboardingFields = { cpf: string; birthDate: string }
 
 export function OnboardingForm() {
-  // state = retorno da action; formAction = o que vai no <form action>;
-  // pending = true enquanto o servidor processa (usado para travar o botão).
-  const [state, formAction, pending] = useActionState<OnboardingState, FormData>(
-    createPatient,
-    {},
-  );
+  const form = useForm<OnboardingFields>({
+    defaultValues: { cpf: "", birthDate: "" },
+  })
+  const { errors, isSubmitting } = form.formState
+
+  async function onSubmit({ cpf, birthDate }: OnboardingFields) {
+    const formData = new FormData()
+    formData.set("cpf", cpf)
+    formData.set("birthDate", birthDate)
+
+    const result = await createPatient(formData)
+    if (result.fieldErrors?.cpf) {
+      form.setError("cpf", { message: result.fieldErrors.cpf })
+    }
+    if (result.fieldErrors?.birthDate) {
+      form.setError("birthDate", { message: result.fieldErrors.birthDate })
+    }
+    if (result.error) {
+      form.setError("root", { message: result.error })
+    }
+  }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      method="post"
+      onSubmit={form.handleSubmit(onSubmit)}
+      className="space-y-4"
+      aria-busy={isSubmitting}
+    >
       <div className="space-y-2">
         <Label htmlFor="cpf">CPF</Label>
         <Input
           id="cpf"
-          name="cpf"
+          {...form.register("cpf")}
           inputMode="numeric"
           placeholder="000.000.000-00"
-          defaultValue={state.values?.cpf}
+          aria-invalid={Boolean(errors.cpf)}
+          aria-describedby={errors.cpf ? "cpf-error" : undefined}
           required
         />
-        {state.fieldErrors?.cpf && (
-          <p className="text-sm text-destructive">{state.fieldErrors.cpf}</p>
+        {errors.cpf && (
+          <p id="cpf-error" role="alert" className="text-sm text-destructive">
+            {errors.cpf.message}
+          </p>
         )}
       </div>
 
@@ -36,23 +61,32 @@ export function OnboardingForm() {
         <Label htmlFor="birthDate">Data de nascimento</Label>
         <Input
           id="birthDate"
-          name="birthDate"
+          {...form.register("birthDate")}
           type="date"
-          defaultValue={state.values?.birthDate}
+          aria-invalid={Boolean(errors.birthDate)}
+          aria-describedby={errors.birthDate ? "birth-date-error" : undefined}
           required
         />
-        {state.fieldErrors?.birthDate && (
-          <p className="text-sm text-destructive">
-            {state.fieldErrors.birthDate}
+        {errors.birthDate && (
+          <p
+            id="birth-date-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {errors.birthDate.message}
           </p>
         )}
       </div>
 
-      {state.error && <p className="text-sm text-destructive">{state.error}</p>}
+      {errors.root?.message && (
+        <p role="alert" className="text-sm text-destructive">
+          {errors.root.message}
+        </p>
+      )}
 
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Salvando..." : "Concluir cadastro"}
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        {isSubmitting ? "Salvando..." : "Concluir cadastro"}
       </Button>
     </form>
-  );
+  )
 }
