@@ -6,10 +6,9 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export type OnboardingState = {
+type OnboardingState = {
   error?: string;
   fieldErrors?: { cpf?: string; birthDate?: string };
-  values?: { cpf: string; birthDate: string };
 };
 
 /** Valida CPF pelos dois dígitos verificadores (rejeita 111.111.111-11 etc.). */
@@ -38,7 +37,6 @@ const schema = z.object({
 });
 
 export async function createPatient(
-  _prev: OnboardingState,
   formData: FormData,
 ): Promise<OnboardingState> {
   // 1) O userId vem SEMPRE da sessão, nunca do formulário.
@@ -58,7 +56,7 @@ export async function createPatient(
       const key = issue.path[0] as "cpf" | "birthDate";
       fieldErrors[key] ??= issue.message;
     }
-    return { fieldErrors, values: raw }; // devolve o digitado p/ não apagar o form
+    return { fieldErrors };
   }
 
   // 3) Cria o perfil. O @unique do schema protege contra duplicidade.
@@ -74,9 +72,9 @@ export async function createPatient(
   } catch (e) {
     // P2002 = violação de unique (CPF já usado ou usuário já é paciente).
     if ((e as { code?: string }).code === "P2002") {
-      return { error: "Este CPF já está cadastrado.", values: raw };
+      return { error: "Este CPF já está cadastrado." };
     }
-    return { error: "Não foi possível concluir o cadastro.", values: raw };
+    return { error: "Não foi possível concluir o cadastro." };
   }
 
   // redirect fica FORA do try/catch: ele funciona lançando uma exceção interna.

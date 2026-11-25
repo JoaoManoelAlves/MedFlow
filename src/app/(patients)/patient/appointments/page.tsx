@@ -1,0 +1,114 @@
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+
+import { CreateAppointmentForm } from "@/components/forms/create-appointment-form"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { auth } from "@/lib/auth"
+import { prisma } from "@/lib/prisma"
+
+const appointmentDate = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+})
+
+export default async function PatientAppointmentsPage() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) redirect("/signin")
+  if (session.user.role !== "PATIENT") redirect("/medic/dashboard")
+
+  const patient = await prisma.patient.findUnique({
+    where: { userId: session.user.id },
+    select: { id: true },
+  })
+  if (!patient) redirect("/patient/onboard")
+
+  const [doctors, appointments] = await Promise.all([
+    prisma.doctor.findMany({
+      where: { user: { role: "MEDIC" } },
+      orderBy: [{ user: { name: "asc" } }, { id: "asc" }],
+      select: { id: true, user: { select: { name: true } } },
+    }),
+    prisma.appointment.findMany({
+      where: { patientId: patient.id, status: "SCHEDULED", encounter: null },
+      orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        scheduledAt: true,
+        doctor: { select: { user: { select: { name: true } } } },
+      },
+    }),
+  ])
+
+  return (
+    <main className="w-full max-w-5xl space-y-6 self-start py-4">
+      <h1 className="text-2xl font-semibold">Agendamentos</h1>
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <section aria-labelledby="new-appointment">
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2 id="new-appointment">Novo agendamento</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {doctors.length > 0 ? (
+                <CreateAppointmentForm doctors={doctors} />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Ainda não há médicos cadastrados para agendamento.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+
+        <section aria-labelledby="pending-appointments" className="min-w-0">
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2 id="pending-appointments">Consultas a realizar</h2>
+              </CardTitle>
+              {appointments.length > 0 && (
+                <CardDescription>Datas e horários de Brasília.</CardDescription>
+              )}
+            </CardHeader>
+            <CardContent>
+              {appointments.length > 0 ? (
+                <ul className="divide-y divide-border">
+                  {appointments.map(({ id, doctor, scheduledAt }) => (
+                    <li
+                      key={id}
+                      className="space-y-1 py-3 first:pt-0 last:pb-0"
+                    >
+                      <p className="font-medium wrap-break-word">
+                        {doctor.user.name}
+                      </p>
+                      <time
+                        dateTime={scheduledAt.toISOString()}
+                        className="block text-muted-foreground"
+                      >
+                        {appointmentDate.format(scheduledAt)}
+                      </time>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Você não tem consultas pendentes.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+      </div>
+    </main>
+  )
+}

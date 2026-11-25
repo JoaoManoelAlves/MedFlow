@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { headers } from "next/headers"
 import { z } from "zod"
 
@@ -48,7 +49,6 @@ export async function createAppointment(
       },
       select: { id: true },
     })
-    return { success: true }
   } catch (error) {
     if (
       error instanceof Error &&
@@ -62,4 +62,7 @@ export async function createAppointment(
     }
     return { error: "Não foi possível agendar a consulta. Tente novamente." }
   }
+
+  revalidatePath("/patient/appointments")
+  return { success: true }
 }

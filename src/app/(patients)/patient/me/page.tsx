@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
@@ -58,13 +57,6 @@ export default async function PatientMePage() {
           Seus dados cadastrados no sistema.
         </p>
       </header>
-
-      <Link
-        href="/patient/dashboard"
-        className="inline-block text-sm font-medium text-primary underline underline-offset-4"
-      >
-        Agendar consulta
-      </Link>
 
       {/* Dados da conta (vêm da tabela User, gerenciada pelo Better Auth) */}
       <Card>
