@@ -1,7 +1,9 @@
+import Link from "next/link"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { CreateAppointmentForm } from "@/components/forms/create-appointment-form"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -9,14 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { appointmentDate } from "@/lib/appointment-date"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-
-const appointmentDate = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeStyle: "short",
-  timeZone: "America/Sao_Paulo",
-})
 
 export default async function PatientAppointmentsPage() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -48,7 +45,15 @@ export default async function PatientAppointmentsPage() {
 
   return (
     <main className="w-full max-w-5xl space-y-6 self-start py-4">
-      <h1 className="text-2xl font-semibold">Agendamentos</h1>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Agendamentos</h1>
+        <Link
+          href="/patient/appointments/history"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Ver histórico
+        </Link>
+      </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section aria-labelledby="new-appointment">

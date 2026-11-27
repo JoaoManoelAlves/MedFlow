@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { CalendarPlus, House, UserRound } from "lucide-react"
+import { CalendarPlus, History, House, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -20,8 +20,13 @@ import {
 } from "@/components/ui/sidebar"
 
 const patientLinks = [
-  {href: "/patient/dashboard", label: "Dashboard", icon: House},
+  { href: "/patient/dashboard", label: "Dashboard", icon: House },
   { href: "/patient/appointments", label: "Agendamentos", icon: CalendarPlus },
+  {
+    href: "/patient/appointments/history",
+    label: "Histórico de consultas",
+    icon: History,
+  },
   { href: "/patient/me", label: "Meu perfil", icon: UserRound },
 ]
 
