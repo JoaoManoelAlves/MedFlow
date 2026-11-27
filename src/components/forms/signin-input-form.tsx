@@ -61,7 +61,7 @@ export default function LoginForm() {
         if (role === "MEDIC") {
           router.push("/medic/dashboard")
         } else {
-          router.push("/patient/onboard")
+          router.push("/patient/dashboard")
         }
       },
       onError(context) {
