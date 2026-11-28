@@ -1,13 +1,22 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { CalendarPlus, History, House, UserRound } from "lucide-react"
+import {
+  CalendarPlus,
+  FileText,
+  History,
+  House,
+  LogOut,
+  UserRound,
+} from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { logout } from "@/components/actions/auth/logout"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -27,6 +36,7 @@ const patientLinks = [
     label: "Histórico de consultas",
     icon: History,
   },
+  { href: "/patient/prescriptions", label: "Prescrições", icon: FileText },
   { href: "/patient/me", label: "Meu perfil", icon: UserRound },
 ]
 
@@ -74,6 +84,24 @@ function PatientSidebar({ pathname }: { pathname: string }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <form action={logout}>
+              <SidebarMenuButton
+                type="submit"
+                tooltip="Sair"
+                className="text-destructive hover:text-destructive"
+              >
+                <LogOut aria-hidden="true" />
+                <span className="group-data-[collapsible=icon]:sr-only">
+                  Sair
+                </span>
+              </SidebarMenuButton>
+            </form>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }
