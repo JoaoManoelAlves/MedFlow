@@ -1,23 +1,18 @@
-import { headers } from "next/headers"
-import { redirect } from "next/navigation"
+import Link from "next/link"
 
-import { auth } from "@/lib/auth"
-import { prisma } from "@/lib/prisma"
+import { buttonVariants } from "@/components/ui/button"
+import { requireDoctor } from "@/lib/medic-appointments"
 
 export default async function MedicDashboard() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session) redirect("/signin")
-  if (session.user.role === "PATIENT") redirect("/patient/dashboard")
-  if (session.user.role !== "MEDIC") redirect("/")
-
-  const doctor = await prisma.doctor.findUnique({
-    where: { userId: session.user.id },
-    select: { id: true },
-  })
-
-  if (!doctor) redirect("/medic/onboard")
+  await requireDoctor()
 
   return (
-    <h1>Medic Dashboard</h1>
+    <main className="w-full max-w-5xl space-y-4 self-start py-4">
+      
+      <h1 className="text-2xl font-semibold">Painel médico</h1>
+      <Link href="/medic/appointments" className={buttonVariants()}>
+        Ver agendamentos
+      </Link>
+    </main>
   )
 }

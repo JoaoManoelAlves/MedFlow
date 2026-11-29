@@ -1,0 +1,14 @@
+"use client"
+
+import { Button } from "@/components/ui/button"
+
+export default function AppointmentsError({ reset }: { reset: () => void }) {
+  return (
+    <div className="space-y-4">
+      <p role="alert">Não foi possível carregar esta página.</p>
+      <Button type="button" onClick={reset}>
+        Tentar novamente
+      </Button>
+    </div>
+  )
+}
