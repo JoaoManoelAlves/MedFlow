@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { PatientNavigation } from "@/components/sidebar/patient-sidebar"
+import { AccountNavigation } from "@/components/sidebar/account-navigation"
 import { auth } from "@/lib/auth"
 
 export default async function PatientsLayout({
@@ -17,8 +17,8 @@ export default async function PatientsLayout({
   const sidebarState = (await cookies()).get("sidebar_state")?.value
 
   return (
-    <PatientNavigation defaultOpen={sidebarState !== "false"}>
+    <AccountNavigation area="patient" defaultOpen={sidebarState !== "false"}>
       {children}
-    </PatientNavigation>
+    </AccountNavigation>
   )
 }

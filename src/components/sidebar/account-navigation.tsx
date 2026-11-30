@@ -2,12 +2,14 @@
 
 import type { ReactNode } from "react"
 import {
+  CalendarDays,
   CalendarPlus,
   FileText,
   History,
   House,
   LogOut,
   UserRound,
+  type LucideIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -28,7 +30,14 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 
-const patientLinks = [
+type NavigationLink = {
+  href: string
+  label: string
+  icon: LucideIcon
+  includeSubpages?: boolean
+}
+
+const patientLinks: NavigationLink[] = [
   { href: "/patient/dashboard", label: "Dashboard", icon: House },
   { href: "/patient/appointments", label: "Agendamentos", icon: CalendarPlus },
   {
@@ -40,8 +49,31 @@ const patientLinks = [
   { href: "/patient/me", label: "Meu perfil", icon: UserRound },
 ]
 
-function PatientSidebar({ pathname }: { pathname: string }) {
+const medicLinks: NavigationLink[] = [
+  { href: "/medic/dashboard", label: "Dashboard", icon: House },
+  {
+    href: "/medic/appointments",
+    label: "Agendamentos",
+    icon: CalendarDays,
+    includeSubpages: true,
+  },
+  { href: "/medic/me", label: "Meu perfil", icon: UserRound },
+]
+
+const navigation = {
+  patient: { links: patientLinks, label: "do paciente" },
+  medic: { links: medicLinks, label: "do médico" },
+}
+
+function AccountSidebar({
+  pathname,
+  area,
+}: {
+  pathname: string
+  area: keyof typeof navigation
+}) {
   const { setOpenMobile } = useSidebar()
+  const { links, label: areaLabel } = navigation[area]
 
   return (
     <Sidebar collapsible="icon">
@@ -49,16 +81,20 @@ function PatientSidebar({ pathname }: { pathname: string }) {
         <span className="text-sm font-semibold">Medflow</span>
         <SidebarTrigger
           className="md:hidden"
-          aria-label="Fechar menu do paciente"
+          aria-label={`Fechar menu ${areaLabel}`}
         />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <nav aria-label="Área do paciente">
+            <nav aria-label={`Área ${areaLabel}`}>
               <SidebarMenu>
-                {patientLinks.map(({ href, label, icon: Icon }) => {
-                  const isActive = pathname === href
+                {links.map(({ href, label, icon: Icon, includeSubpages }) => {
+                  const isCurrentPage = pathname === href
+                  const isActive =
+                    isCurrentPage ||
+                    (includeSubpages === true &&
+                      pathname.startsWith(`${href}/`))
 
                   return (
                     <SidebarMenuItem key={href}>
@@ -70,7 +106,7 @@ function PatientSidebar({ pathname }: { pathname: string }) {
                           />
                         }
                         isActive={isActive}
-                        aria-current={isActive ? "page" : undefined}
+                        aria-current={isCurrentPage ? "page" : undefined}
                         tooltip={label}
                       >
                         <Icon aria-hidden="true" />
@@ -106,16 +142,18 @@ function PatientSidebar({ pathname }: { pathname: string }) {
   )
 }
 
-export function PatientNavigation({
+export function AccountNavigation({
+  area,
   children,
   defaultOpen,
 }: {
+  area: keyof typeof navigation
   children: ReactNode
   defaultOpen: boolean
 }) {
   const pathname = usePathname()
 
-  if (pathname === "/patient/onboard") {
+  if (pathname === `/${area}/onboard`) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
         {children}
@@ -125,10 +163,12 @@ export function PatientNavigation({
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
-      <PatientSidebar pathname={pathname} />
+      <AccountSidebar pathname={pathname} area={area} />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-12 items-center border-b px-4">
-          <SidebarTrigger aria-label="Alternar menu do paciente" />
+          <SidebarTrigger
+            aria-label={`Alternar menu ${navigation[area].label}`}
+          />
         </header>
         <div className="flex flex-1 items-center justify-center p-4">
           {children}

@@ -1,15 +1,11 @@
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import type { Prisma } from "@/generated/prisma/client"
-import { auth } from "@/lib/auth"
+import { requireMedicSession } from "@/lib/medic-auth"
 import { prisma } from "@/lib/prisma"
 
 export async function requireDoctor() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session) redirect("/signin")
-  if (session.user.role === "PATIENT") redirect("/patient/dashboard")
-  if (session.user.role !== "MEDIC") redirect("/")
+  const session = await requireMedicSession()
 
   const doctor = await prisma.doctor.findUnique({
     where: { userId: session.user.id },

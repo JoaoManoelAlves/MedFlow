@@ -1,21 +1,21 @@
-import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
-import { headers } from "next/headers"
 import type { ReactNode } from "react"
+import { cookies } from "next/headers"
+
+import { AccountNavigation } from "@/components/sidebar/account-navigation"
+import { requireMedicSession } from "@/lib/medic-auth"
 
 export default async function MedicsLayout({
   children,
 }: {
   children: ReactNode
 }) {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session) redirect("/signin")
-  if (session.user.role === "PATIENT") redirect("/patient/dashboard")
-  if (session.user.role !== "MEDIC") redirect("/")
+  await requireMedicSession()
+
+  const sidebarState = (await cookies()).get("sidebar_state")?.value
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <AccountNavigation area="medic" defaultOpen={sidebarState !== "false"}>
       {children}
-    </div>
+    </AccountNavigation>
   )
 }
