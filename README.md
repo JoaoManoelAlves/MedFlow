@@ -29,14 +29,14 @@ O MedFlow é uma aplicação web em desenvolvimento que reúne agendamentos, ate
    | Variável | Valor |
    | --- | --- |
    | `DATABASE_URL` | URL do banco local, no formato `postgresql://USUARIO:SENHA@localhost:5432/BANCO?schema=public` |
-   | `BETTER_AUTH_SECRET` | Segredo local gerado com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` |
+   | `BETTER_AUTH_SECRET` | Acesse o site do Better Auth e gere sua chave |
    | `BETTER_AUTH_URL` | `http://localhost:3000` |
 
 3. Aplique o schema ao banco local vazio, gere o cliente Prisma e inicie a aplicação.
 
    ```sh
-   bun run prisma db push --config prisma7.config.ts
-   bun run prisma generate --config prisma7.config.ts
+   bun run prisma db push 
+   bun run prisma generate
    bun run dev
    ```
 
@@ -47,7 +47,7 @@ O MedFlow é uma aplicação web em desenvolvimento que reúne agendamentos, ate
 Com o Docker em execução, copie `.env.example` para `.env` e configure `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL` (`http://localhost:3000`). Rode o comando abaixo na raiz do projeto.
 
 ```sh
-docker compose up --build
+docker compose up -d
 ```
 
 O Compose inicia o PostgreSQL e a aplicação, monta o projeto e prepara o schema automaticamente. A aplicação monta sua própria `DATABASE_URL` a partir das variáveis `POSTGRES_*`.
