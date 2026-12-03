@@ -1,21 +1,101 @@
-# Next.js template
+# MedFlow — Sistema de Agendamento de Consultas Médicas
 
-This is a Next.js template with shadcn/ui.
+O MedFlow é uma aplicação web em desenvolvimento que reúne agendamentos, atendimentos e receitas médicas. Pacientes podem marcar consultas, acompanhar seus agendamentos e consultar as próprias receitas. Médicos completam o perfil com o CRM, acompanham as consultas agendadas e registram o atendimento e a receita correspondente. O CRM é informado no cadastro do perfil médico, sem consulta ao conselho profissional.
 
-## Adding components
+## Tecnologias usadas
 
-To add components to your app, run the following command:
+| Tecnologia | Uso no projeto |
+| --- | --- |
+| Next.js (App Router), React e TypeScript | Páginas, navegação e operações no servidor |
+| Better Auth | Cadastro, login com e-mail e senha e gerenciamento de sessões |
+| Prisma e PostgreSQL | Modelagem e armazenamento dos dados |
+| Tailwind CSS e shadcn/ui | Estilos e componentes da interface |
+| React Hook Form e Zod | Formulários e validação de entradas |
+| Bun | Instalação de dependências e execução de comandos |
+| Docker Compose | Opção para executar a aplicação e o banco em contêineres |
 
-```bash
-npx shadcn@latest add button
+## Como executar na sua máquina
+
+### Com Node.js, Bun e PostgreSQL
+
+1. Na raiz do projeto, instale as dependências com o Bun. Use Node.js 26, a versão adotada no Dockerfile.
+
+   ```sh
+   bun install
+   ```
+
+2. Com o PostgreSQL em execução, crie um banco vazio para desenvolvimento. Copie `.env.example` para `.env`. No PowerShell, use `Copy-Item .env.example .env`. No macOS ou Linux, use `cp .env.example .env`. Configure as variáveis abaixo.
+
+   | Variável | Valor |
+   | --- | --- |
+   | `DATABASE_URL` | URL do banco local, no formato `postgresql://USUARIO:SENHA@localhost:5432/BANCO?schema=public` |
+   | `BETTER_AUTH_SECRET` | Segredo local gerado com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` |
+   | `BETTER_AUTH_URL` | `http://localhost:3000` |
+
+3. Aplique o schema ao banco local vazio, gere o cliente Prisma e inicie a aplicação.
+
+   ```sh
+   bun run prisma db push --config prisma7.config.ts
+   bun run prisma generate --config prisma7.config.ts
+   bun run dev
+   ```
+
+   O `db push` prepara o banco local a partir de `prisma/schema.prisma`. As migrações atuais contêm definições repetidas de tabelas e precisam de revisão antes de serem aplicadas em sequência.
+
+### Com Docker Compose
+
+Com o Docker em execução, copie `.env.example` para `.env` e configure `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL` (`http://localhost:3000`). Rode o comando abaixo na raiz do projeto.
+
+```sh
+docker compose up --build
 ```
 
-This will place the ui components in the `components` directory.
+O Compose inicia o PostgreSQL e a aplicação, monta o projeto e prepara o schema automaticamente. A aplicação monta sua própria `DATABASE_URL` a partir das variáveis `POSTGRES_*`.
 
-## Using components
+Em qualquer opção, acesse [a página de cadastro](http://localhost:3000/signup) ou [a página de login](http://localhost:3000/signin). Para testar um agendamento, complete primeiro um perfil médico e depois crie a consulta na área do paciente. Use dados fictícios no ambiente de desenvolvimento.
 
-To use the components in your app, import them as follows:
+O Next.js baixa as fontes da interface do Google Fonts. O ambiente precisa conseguir acessar esse serviço para compilar a aplicação.
 
-```tsx
-import { Button } from "@/components/ui/button";
+## Estrutura de pastas
+
+```text
+MedFlow/
+├── prisma/
+│   ├── migrations/                 # Histórico de migrações
+│   └── schema.prisma               # Modelos e relações do banco
+├── prisma7.config.ts               # Configuração da CLI do Prisma
+└── src/
+    ├── app/                        # Rotas, layouts e estilos globais
+    │   ├── page.tsx                # Página inicial do template (/)
+    │   ├── (auth)/
+    │   │   ├── signin/page.tsx     # Login
+    │   │   └── signup/page.tsx     # Cadastro de conta
+    │   ├── (patients)/patient/
+    │   │   ├── dashboard/page.tsx  # Página inicial da área do paciente
+    │   │   ├── onboard/page.tsx    # Complemento do cadastro
+    │   │   ├── me/page.tsx         # Perfil do paciente
+    │   │   ├── appointments/
+    │   │   │   ├── page.tsx        # Criação e consulta de agendamentos
+    │   │   │   └── history/page.tsx # Histórico de consultas concluídas ou canceladas
+    │   │   └── prescriptions/page.tsx # Receitas do paciente
+    │   ├── (medics)/medic/
+    │   │   ├── dashboard/page.tsx  # Painel médico
+    │   │   ├── onboard/page.tsx    # Cadastro do CRM
+    │   │   ├── me/page.tsx         # Perfil médico
+    │   │   └── appointments/
+    │   │       ├── page.tsx        # Consultas agendadas
+    │   │       ├── [appointmentId]/page.tsx # Prontuário, atendimento e receita
+    │   │       └── history/page.tsx # Histórico de consultas concluídas
+    │   └── api/auth/[...all]/route.ts # Rotas da API do Better Auth
+    ├── components/
+    │   ├── actions/                # Operações executadas no servidor
+    │   ├── forms/                  # Formulários da aplicação
+    │   ├── sidebar/                # Navegação das áreas autenticadas
+    │   └── ui/                     # Componentes reutilizáveis de interface
+    ├── generated/prisma/           # Cliente criado pelo comando prisma generate
+    ├── hooks/                      # Hooks React reutilizáveis
+    ├── lib/                        # Configurações de autenticação, banco e utilitários
+    └── proxy.ts                    # Proxy do Next.js com verificação de sessão
 ```
+
+As pastas entre parênteses são grupos de rotas do Next.js. Seus nomes ficam apenas na estrutura de arquivos. Por exemplo, `(patients)/patient/appointments/page.tsx` corresponde a `/patient/appointments`.

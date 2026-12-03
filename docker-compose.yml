@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: app-db
+    restart: always
+    environment: &postgres_env
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB no .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: app-next
+    restart: always
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      <<: *postgres_env
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Defina BETTER_AUTH_SECRET no .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        DATABASE_URL=$$(node -p '
+          const [user, password, database] = ["POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"]
+            .map(key => encodeURIComponent(process.env[key]));
+          `postgresql://$${user}:$${password}@postgres:5432/$${database}?schema=public`;
+        ')
+        export DATABASE_URL
+        bun install --frozen-lockfile
+        bun run prisma generate --config prisma7.config.ts
+        bun run prisma db push --config prisma7.config.ts
+        exec bun run dev --hostname 0.0.0.0
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    tmpfs:
+      - /app/.next:uid=1000,gid=1000,mode=0755
+      - /app/src/generated/prisma:uid=1000,gid=1000,mode=0755
+
+volumes:
+  pgdata:
+  node_modules:
