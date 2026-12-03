@@ -72,6 +72,7 @@ export async function completeAppointment(
   }
 
   revalidatePath("/medic/appointments")
+  revalidatePath("/medic/appointments/history")
   revalidatePath("/patient/appointments")
   revalidatePath("/patient/appointments/history")
   revalidatePath("/patient/prescriptions")

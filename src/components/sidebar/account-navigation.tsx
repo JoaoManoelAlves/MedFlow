@@ -57,6 +57,11 @@ const medicLinks: NavigationLink[] = [
     icon: CalendarDays,
     includeSubpages: true,
   },
+  {
+    href: "/medic/appointments/history",
+    label: "Histórico de consultas",
+    icon: History,
+  },
   { href: "/medic/me", label: "Meu perfil", icon: UserRound },
 ]
 
@@ -74,6 +79,12 @@ function AccountSidebar({
 }) {
   const { setOpenMobile } = useSidebar()
   const { links, label: areaLabel } = navigation[area]
+  const activeLink =
+    links.find(({ href }) => pathname === href) ??
+    links.find(
+      ({ href, includeSubpages }) =>
+        includeSubpages && pathname.startsWith(`${href}/`)
+    )
 
   return (
     <Sidebar collapsible="icon">
@@ -89,32 +100,24 @@ function AccountSidebar({
           <SidebarGroupContent>
             <nav aria-label={`Área ${areaLabel}`}>
               <SidebarMenu>
-                {links.map(({ href, label, icon: Icon, includeSubpages }) => {
-                  const isCurrentPage = pathname === href
-                  const isActive =
-                    isCurrentPage ||
-                    (includeSubpages === true &&
-                      pathname.startsWith(`${href}/`))
-
-                  return (
-                    <SidebarMenuItem key={href}>
-                      <SidebarMenuButton
-                        render={
-                          <Link
-                            href={href}
-                            onNavigate={() => setOpenMobile(false)}
-                          />
-                        }
-                        isActive={isActive}
-                        aria-current={isCurrentPage ? "page" : undefined}
-                        tooltip={label}
-                      >
-                        <Icon aria-hidden="true" />
-                        <span>{label}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )
-                })}
+                {links.map(({ href, label, icon: Icon }) => (
+                  <SidebarMenuItem key={href}>
+                    <SidebarMenuButton
+                      render={
+                        <Link
+                          href={href}
+                          onNavigate={() => setOpenMobile(false)}
+                        />
+                      }
+                      isActive={activeLink?.href === href}
+                      aria-current={pathname === href ? "page" : undefined}
+                      tooltip={label}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span>{label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
               </SidebarMenu>
             </nav>
           </SidebarGroupContent>
