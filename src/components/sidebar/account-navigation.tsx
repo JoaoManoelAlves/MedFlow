@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useActionState, type ReactNode } from "react"
 import {
   CalendarDays,
   CalendarPlus,
@@ -12,9 +12,10 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { unstable_rethrow, usePathname } from "next/navigation"
 
 import { logout } from "@/components/actions/auth/logout"
+import { FieldError } from "@/components/ui/field"
 import {
   Sidebar,
   SidebarContent,
@@ -77,6 +78,17 @@ function AccountSidebar({
   pathname: string
   area: keyof typeof navigation
 }) {
+  const [logoutState, logoutAction, isLoggingOut] = useActionState<{ error?: string }>(
+    async () => {
+      try {
+        return await logout()
+      } catch (error) {
+        unstable_rethrow(error)
+        return { error: "Não foi possível confirmar a saída. Tente novamente." }
+      }
+    },
+    {}
+  )
   const { setOpenMobile } = useSidebar()
   const { links, label: areaLabel } = navigation[area]
   const activeLink =
@@ -126,17 +138,19 @@ function AccountSidebar({
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <form action={logout}>
+            <form action={logoutAction} aria-busy={isLoggingOut}>
               <SidebarMenuButton
                 type="submit"
-                tooltip="Sair"
+                disabled={isLoggingOut}
+                tooltip={isLoggingOut ? "Saindo…" : "Sair"}
                 className="text-destructive hover:text-destructive"
               >
                 <LogOut aria-hidden="true" />
                 <span className="group-data-[collapsible=icon]:sr-only">
-                  Sair
+                  {isLoggingOut ? "Saindo…" : "Sair"}
                 </span>
               </SidebarMenuButton>
+              {!isLoggingOut && <FieldError>{logoutState.error}</FieldError>}
             </form>
           </SidebarMenuItem>
         </SidebarMenu>

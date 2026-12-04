@@ -1,11 +1,14 @@
 "use server"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
+import { redirect, unstable_rethrow } from "next/navigation"
 
 export async function logout() {
-    await auth.api.signOut({
-        headers: await headers(),
-    })
-    return redirect("/signin")
+    try {
+        await auth.api.signOut({ headers: await headers() })
+    } catch (error) {
+        unstable_rethrow(error)
+        return { error: "Não foi possível sair da conta. Tente novamente." }
+    }
+    redirect("/signin")
 }

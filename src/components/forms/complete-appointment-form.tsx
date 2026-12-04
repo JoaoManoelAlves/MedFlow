@@ -1,9 +1,14 @@
 "use client"
 
+import Link from "next/link"
+import { unstable_rethrow } from "next/navigation"
 import { useActionState, useState } from "react"
 
-import { completeAppointment } from "@/components/actions/complete-appointment"
-import { Button } from "@/components/ui/button"
+import {
+  completeAppointment,
+  type CompletionState,
+} from "@/components/actions/complete-appointment"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { ENCOUNTER_TEXT_MAX_LENGTH } from "@/lib/encounter-fields"
 
@@ -17,10 +22,33 @@ export function CompleteAppointmentForm({
 }) {
   const [notes, setNotes] = useState("")
   const [prescription, setPrescription] = useState("")
-  const [state, formAction, pending] = useActionState(
-    completeAppointment.bind(null, appointmentId),
+  const [state, formAction, pending] = useActionState<CompletionState, FormData>(
+    async (previousState, formData) => {
+      try {
+        return await completeAppointment(appointmentId, previousState, formData)
+      } catch (error) {
+        unstable_rethrow(error)
+        return {
+          error:
+            "Não foi possível confirmar o atendimento. Confira o histórico antes de tentar novamente.",
+        }
+      }
+    },
     {}
   )
+
+  if (state.saved) {
+    return (
+      <div className="space-y-4">
+        <p role="status">
+          Atendimento salvo. Não foi possível atualizar a lista de agendamentos.
+        </p>
+        <Link href="/medic/appointments" prefetch={false} className={buttonVariants()}>
+          Voltar aos agendamentos
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <form action={formAction} className="space-y-4" aria-busy={pending}>
@@ -53,7 +81,7 @@ export function CompleteAppointmentForm({
           {pending ? "Salvando atendimento…" : "Concluir atendimento"}
         </Button>
       </fieldset>
-      <FieldError>{state.error}</FieldError>
+      {!pending && <FieldError>{state.error}</FieldError>}
     </form>
   )
 }

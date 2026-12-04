@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useForm } from "react-hook-form"
 
 import { createPatient } from "@/components/actions/onboard-patients"
@@ -20,15 +21,22 @@ export function OnboardingForm() {
     formData.set("cpf", cpf)
     formData.set("birthDate", birthDate)
 
-    const result = await createPatient(formData)
-    if (result.fieldErrors?.cpf) {
-      form.setError("cpf", { message: result.fieldErrors.cpf })
-    }
-    if (result.fieldErrors?.birthDate) {
-      form.setError("birthDate", { message: result.fieldErrors.birthDate })
-    }
-    if (result.error) {
-      form.setError("root", { message: result.error })
+    try {
+      const result = await createPatient(formData)
+      if (result.fieldErrors?.cpf) {
+        form.setError("cpf", { message: result.fieldErrors.cpf })
+      }
+      if (result.fieldErrors?.birthDate) {
+        form.setError("birthDate", { message: result.fieldErrors.birthDate })
+      }
+      if (result.error) {
+        form.setError("root", { message: result.error })
+      }
+    } catch (error) {
+      unstable_rethrow(error)
+      form.setError("root", {
+        message: "Não foi possível confirmar o cadastro do perfil. Tente novamente.",
+      })
     }
   }
 
@@ -44,6 +52,7 @@ export function OnboardingForm() {
         <Input
           id="cpf"
           {...form.register("cpf")}
+          readOnly={isSubmitting}
           inputMode="numeric"
           placeholder="000.000.000-00"
           aria-invalid={Boolean(errors.cpf)}
@@ -62,6 +71,7 @@ export function OnboardingForm() {
         <Input
           id="birthDate"
           {...form.register("birthDate")}
+          readOnly={isSubmitting}
           type="date"
           aria-invalid={Boolean(errors.birthDate)}
           aria-describedby={errors.birthDate ? "birth-date-error" : undefined}

@@ -1,6 +1,5 @@
 "use client"
 
-import {useState} from "react";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 import * as z from "zod"
@@ -22,8 +21,9 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
-import { getUserRole } from "@/components/actions/get-user-role";
-import { useRouter } from "next/navigation";
+import { getUserRole } from "@/components/actions/get-user-role"
+import { useRouter } from "next/navigation"
+
 const formSchema = z.object({
   email: z.email("Endereço de e-mail inválido."),
   password: z
@@ -35,7 +35,6 @@ type FormData = z.infer<typeof formSchema>
 
 export default function LoginForm() {
   const router = useRouter()
-  const [loading, setLoading] = useState(false)
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -44,33 +43,41 @@ export default function LoginForm() {
     },
   })
 
-  async function onSubmit(data: FormData) {
-  await authClient.signIn.email(
-    {
-      email: data.email,
-      password: data.password,
-    },
-    {
-      onRequest() {
-        setLoading(true)
-      },
-      async onSuccess() {
-        const role = await getUserRole()
-        setLoading(false)
+  const { errors, isSubmitting, isSubmitSuccessful } = form.formState
+  const pending = isSubmitting || isSubmitSuccessful
 
-        if (role === "MEDIC") {
-          router.push("/medic/dashboard")
-        } else {
-          router.push("/patient/dashboard")
+  async function onSubmit(data: FormData) {
+    try {
+      const { data: signIn, error } = await authClient.signIn.email(data)
+      if (!signIn) {
+        let message = "Não foi possível entrar. Tente novamente."
+        if (error?.code === "INVALID_EMAIL_OR_PASSWORD") {
+          message = "E-mail ou senha incorretos."
+        } else if (error?.status === 429) {
+          message = "Muitas tentativas de login. Aguarde e tente novamente."
         }
-      },
-      onError(context) {
-        setLoading(false)
-        console.log(context.error)
-      },
+        form.setError("root", { message })
+        return
+      }
+    } catch {
+      form.setError("root", { message: "Não foi possível entrar. Tente novamente." })
+      return
     }
-  )
-}
+
+    try {
+      const { role, error } = await getUserRole()
+      if (error) {
+        form.setError("root", { message: error })
+        return
+      }
+      router.push(role === "MEDIC" ? "/medic/dashboard" : "/patient/dashboard")
+    } catch {
+      form.setError("root", {
+        message:
+          "O login foi aceito, mas não foi possível consultar seu perfil. Recarregue a página para continuar.",
+      })
+    }
+  }
 
   return (
     <Card className="w-full sm:max-w-md">
@@ -79,7 +86,12 @@ export default function LoginForm() {
         <CardDescription>Entre com sua conta</CardDescription>
       </CardHeader>
       <CardContent>
-        <form id="form-login" onSubmit={form.handleSubmit(onSubmit)}>
+        <form
+          id="form-login"
+          method="post"
+          onSubmit={form.handleSubmit(onSubmit)}
+          aria-busy={pending}
+        >
           <FieldGroup>
             <Controller
               name="email"
@@ -91,6 +103,7 @@ export default function LoginForm() {
                     {...field}
                     id="form-login-email"
                     type="email"
+                    readOnly={pending}
                     aria-invalid={fieldState.invalid}
                     placeholder="joao.silva@exemplo.com"
                     autoComplete="email"
@@ -111,9 +124,10 @@ export default function LoginForm() {
                     {...field}
                     id="form-login-password"
                     type="password"
+                    readOnly={pending}
                     aria-invalid={fieldState.invalid}
                     placeholder="••••••••"
-                    autoComplete="new-password"
+                    autoComplete="current-password"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -121,13 +135,14 @@ export default function LoginForm() {
                 </Field>
               )}
             />
+            <FieldError>{errors.root?.message}</FieldError>
           </FieldGroup>
         </form>
       </CardContent>
       <CardFooter>
         <Field orientation="horizontal">
-          <Button type="submit" form="form-login">
-            Entrar
+          <Button type="submit" form="form-login" disabled={pending}>
+            {pending ? "Entrando…" : "Entrar"}
           </Button>
         </Field>
       </CardFooter>

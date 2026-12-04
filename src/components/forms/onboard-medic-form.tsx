@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useForm } from "react-hook-form"
 
 import { createDoctor } from "@/components/actions/onboard-medic"
@@ -15,12 +16,19 @@ export function OnboardMedicForm() {
     const formData = new FormData()
     formData.set("crm", crm)
 
-    const result = await createDoctor(formData)
-    if (result.crmError) {
-      form.setError("crm", { message: result.crmError }, { shouldFocus: true })
-    }
-    if (result.error) {
-      form.setError("root", { message: result.error })
+    try {
+      const result = await createDoctor(formData)
+      if (result.crmError) {
+        form.setError("crm", { message: result.crmError }, { shouldFocus: true })
+      }
+      if (result.error) {
+        form.setError("root", { message: result.error })
+      }
+    } catch (error) {
+      unstable_rethrow(error)
+      form.setError("root", {
+        message: "Não foi possível confirmar o cadastro do perfil. Tente novamente.",
+      })
     }
   }
 
@@ -35,6 +43,7 @@ export function OnboardMedicForm() {
         <FieldLabel htmlFor="medic-crm">CRM</FieldLabel>
         <Input
           {...form.register("crm")}
+          readOnly={isSubmitting}
           id="medic-crm"
           required
           spellCheck={false}

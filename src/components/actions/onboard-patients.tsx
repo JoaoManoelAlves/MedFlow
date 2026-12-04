@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { Prisma } from "@/generated/prisma/client";
+import { getActionSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 type OnboardingState = {
@@ -40,7 +40,10 @@ export async function createPatient(
   formData: FormData,
 ): Promise<OnboardingState> {
   // 1) O userId vem SEMPRE da sessão, nunca do formulário.
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getActionSession();
+  if (session === undefined) {
+    return { error: "Não foi possível verificar sua sessão. Tente novamente." };
+  }
   if (!session) redirect("/signup");
 
   // 2) Validação no servidor (a do navegador pode ser burlada).
@@ -69,12 +72,24 @@ export async function createPatient(
         birthDate: new Date(parsed.data.birthDate),
       },
     });
-  } catch (e) {
-    // P2002 = violação de unique (CPF já usado ou usuário já é paciente).
-    if ((e as { code?: string }).code === "P2002") {
-      return { error: "Este CPF já está cadastrado." };
+  } catch (error) {
+    if (
+      !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+      error.code !== "P2002"
+    ) {
+      return { error: "Não foi possível concluir o cadastro. Tente novamente." };
     }
-    return { error: "Não foi possível concluir o cadastro." };
+
+    const patient = await prisma.patient
+      .findUnique({ where: { userId: session.user.id }, select: { id: true } })
+      .catch(() => undefined);
+
+    if (patient === undefined) {
+      return { error: "Não foi possível verificar seu cadastro. Tente novamente." };
+    }
+    if (!patient) {
+      return { fieldErrors: { cpf: "Este CPF já está cadastrado." } };
+    }
   }
 
   // redirect fica FORA do try/catch: ele funciona lançando uma exceção interna.
