@@ -1,11 +1,10 @@
 "use server"
 
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { Prisma } from "@/generated/prisma/client"
-import { auth } from "@/lib/auth"
+import { getActionSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
 type OnboardMedicResult = {
@@ -18,7 +17,10 @@ const crmSchema = z.string().trim().min(1)
 export async function createDoctor(
   formData: FormData
 ): Promise<OnboardMedicResult> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getActionSession()
+  if (session === undefined) {
+    return { error: "Não foi possível verificar sua sessão. Tente novamente." }
+  }
   if (!session) redirect("/signin")
   if (session.user.role !== "MEDIC") {
     return { error: "Entre com uma conta médica para concluir o cadastro." }

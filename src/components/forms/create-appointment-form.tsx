@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 
 import { createAppointment } from "@/components/actions/create-appointment"
@@ -16,12 +17,14 @@ export function CreateAppointmentForm({
 }: {
   doctors: DoctorOption[]
 }) {
+  const [warning, setWarning] = useState<string>()
   const form = useForm<AppointmentFields>({
     defaultValues: { doctorId: "", localDateTime: "" },
   })
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState
 
   async function onSubmit({ doctorId, localDateTime }: AppointmentFields) {
+    setWarning(undefined)
     const date = new Date(localDateTime)
     if (!Number.isFinite(date.getTime())) {
       form.setError("localDateTime", {
@@ -34,11 +37,19 @@ export function CreateAppointmentForm({
     formData.set("doctorId", doctorId)
     formData.set("scheduledAt", date.toISOString())
 
-    const result = await createAppointment(formData)
-    if (result.error) {
-      form.setError("root", { message: result.error })
-    } else if (result.success) {
-      form.reset()
+    try {
+      const result = await createAppointment(formData)
+      if (result.error) {
+        form.setError("root", { message: result.error })
+      } else if (result.success) {
+        setWarning(result.warning)
+        form.reset()
+      }
+    } catch {
+      form.setError("root", {
+        message:
+          "Não foi possível confirmar o agendamento. Confira suas consultas antes de tentar novamente.",
+      })
     }
   }
 
@@ -110,7 +121,7 @@ export function CreateAppointmentForm({
       )}
       {isSubmitSuccessful && !isSubmitting && (
         <p role="status" className="text-sm">
-          Consulta agendada com sucesso.
+          Consulta agendada com sucesso.{warning && ` ${warning}`}
         </p>
       )}
     </form>

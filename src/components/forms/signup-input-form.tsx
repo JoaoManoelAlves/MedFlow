@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 import * as z from "zod"
@@ -22,7 +21,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation"
 
 const formSchema = z.object({
   name: z
@@ -38,7 +37,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>
 
 export default function RegisterForm() {
-  const [Loading, setLoading] = useState(false)
+  const router = useRouter()
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -48,25 +47,34 @@ export default function RegisterForm() {
     },
   })
 
+  const { errors, isSubmitting, isSubmitSuccessful } = form.formState
+  const pending = isSubmitting || isSubmitSuccessful
+
   async function onSubmit(data: FormData) {
-    await authClient.signUp.email({
-      name: data.name,
-      email: data.email, 
-      password: data.password,
-      callbackURL: "/signin"
-    }, {
-      onRequest() {
-        setLoading(true)
-      },
-      onSuccess() {
-        setLoading(false)
-        return redirect("/signin")
-      },
-      onError(context) {
-        setLoading(false)
-        console.log(context.error)
+    try {
+      const { data: account, error } = await authClient.signUp.email({
+        ...data,
+        callbackURL: "/signin",
+      })
+      if (!account) {
+        let message = "Não foi possível concluir o cadastro. Tente novamente."
+        if (error?.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
+          message =
+            "Não foi possível cadastrar com este e-mail.Já existe uma conta com esse."
+        } else if (error?.status === 429) {
+          message = "Muitas tentativas de cadastro. Aguarde e tente novamente."
+        }
+        form.setError("root", { message })
+        return
       }
-    });
+
+      router.push("/signin")
+    } catch {
+      form.setError("root", {
+        message:
+          "Não foi possível confirmar o cadastro. Se já tem uma conta, tente entrar.",
+      })
+    }
   }
 
   return (
@@ -76,7 +84,12 @@ export default function RegisterForm() {
         <CardDescription>Crie sua conta</CardDescription>
       </CardHeader>
       <CardContent>
-        <form id="form-register" onSubmit={form.handleSubmit(onSubmit)}>
+        <form
+          id="form-register"
+          method="post"
+          onSubmit={form.handleSubmit(onSubmit)}
+          aria-busy={pending}
+        >
           <FieldGroup>
             <Controller
               name="name"
@@ -87,6 +100,7 @@ export default function RegisterForm() {
                   <Input
                     {...field}
                     id="form-register-name"
+                    readOnly={pending}
                     aria-invalid={fieldState.invalid}
                     placeholder="João Silva"
                     autoComplete="name"
@@ -107,6 +121,7 @@ export default function RegisterForm() {
                     {...field}
                     id="form-register-email"
                     type="email"
+                    readOnly={pending}
                     aria-invalid={fieldState.invalid}
                     placeholder="joao.silva@exemplo.com"
                     autoComplete="email"
@@ -127,6 +142,7 @@ export default function RegisterForm() {
                     {...field}
                     id="form-register-password"
                     type="password"
+                    readOnly={pending}
                     aria-invalid={fieldState.invalid}
                     placeholder="••••••••"
                     autoComplete="new-password"
@@ -137,13 +153,14 @@ export default function RegisterForm() {
                 </Field>
               )}
             />
+            <FieldError>{errors.root?.message}</FieldError>
           </FieldGroup>
         </form>
       </CardContent>
       <CardFooter>
         <Field orientation="horizontal">
-          <Button type="submit" form="form-register">
-            Cadastrar
+          <Button type="submit" form="form-register" disabled={pending}>
+            {pending ? "Cadastrando…" : "Cadastrar"}
           </Button>
         </Field>
       </CardFooter>

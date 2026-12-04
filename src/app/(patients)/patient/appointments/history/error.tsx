@@ -3,14 +3,14 @@
 import { Button } from "@/components/ui/button"
 
 export default function AppointmentHistoryError({
-  reset,
+  retry,
 }: {
-  reset: () => void
+  retry: () => void
 }) {
   return (
     <div className="space-y-4">
       <p role="alert">Não foi possível carregar o histórico de consultas.</p>
-      <Button type="button" onClick={reset}>
+      <Button type="button" onClick={retry}>
         Tentar novamente
       </Button>
     </div>

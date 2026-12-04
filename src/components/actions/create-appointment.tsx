@@ -1,15 +1,16 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { headers } from "next/headers"
+import { unstable_rethrow } from "next/navigation"
 import { z } from "zod"
 
-import { auth } from "@/lib/auth"
+import { getActionSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
 export type AppointmentState = {
   error?: string
   success?: boolean
+  warning?: string
 }
 
 const appointmentSchema = z.object({
@@ -20,7 +21,10 @@ const appointmentSchema = z.object({
 export async function createAppointment(
   formData: FormData
 ): Promise<AppointmentState> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getActionSession()
+  if (session === undefined) {
+    return { error: "Não foi possível verificar sua sessão. Tente novamente." }
+  }
   if (session?.user.role !== "PATIENT") {
     return { error: "Entre com uma conta de paciente para agendar." }
   }
@@ -63,6 +67,15 @@ export async function createAppointment(
     return { error: "Não foi possível agendar a consulta. Tente novamente." }
   }
 
-  revalidatePath("/patient/appointments")
+  try {
+    revalidatePath("/patient/appointments")
+  } catch (error) {
+    unstable_rethrow(error)
+    return {
+      success: true,
+      warning:
+        "Não foi possível atualizar a lista. Recarregue a página para ver a consulta.",
+    }
+  }
   return { success: true }
 }

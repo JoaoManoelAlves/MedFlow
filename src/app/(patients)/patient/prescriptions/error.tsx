@@ -2,11 +2,11 @@
 
 import { Button } from "@/components/ui/button"
 
-export default function PrescriptionsError({ reset }: { reset: () => void }) {
+export default function PrescriptionsError({ retry }: { retry: () => void }) {
   return (
     <div className="space-y-4">
       <p role="alert">Não foi possível carregar as prescrições.</p>
-      <Button type="button" onClick={reset}>
+      <Button type="button" onClick={retry}>
         Tentar novamente
       </Button>
     </div>

@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
+import { redirect, unstable_rethrow } from "next/navigation"
 import { z } from "zod"
 
 import { ENCOUNTER_TEXT_MAX_LENGTH } from "@/lib/encounter-fields"
@@ -11,7 +11,7 @@ import {
 } from "@/lib/medic-appointments"
 import { prisma } from "@/lib/prisma"
 
-type CompletionState = { error?: string }
+export type CompletionState = { error?: string; saved?: boolean }
 
 const clinicalText = z.string().trim().min(1).max(ENCOUNTER_TEXT_MAX_LENGTH)
 const completionSchema = z.object({
@@ -25,7 +25,15 @@ export async function completeAppointment(
   _previousState: CompletionState,
   formData: FormData
 ): Promise<CompletionState> {
-  const doctor = await requireDoctor()
+  let doctor
+  try {
+    doctor = await requireDoctor()
+  } catch (error) {
+    unstable_rethrow(error)
+    return {
+      error: "Não foi possível verificar seu perfil médico. Tente novamente.",
+    }
+  }
   const parsed = completionSchema.safeParse({
     appointmentId,
     notes: formData.get("notes"),
@@ -71,10 +79,15 @@ export async function completeAppointment(
     return { error: "Não foi possível salvar o atendimento. Tente novamente." }
   }
 
-  revalidatePath("/medic/appointments")
-  revalidatePath("/medic/appointments/history")
-  revalidatePath("/patient/appointments")
-  revalidatePath("/patient/appointments/history")
-  revalidatePath("/patient/prescriptions")
+  try {
+    revalidatePath("/medic/appointments")
+    revalidatePath("/medic/appointments/history")
+    revalidatePath("/patient/appointments")
+    revalidatePath("/patient/appointments/history")
+    revalidatePath("/patient/prescriptions")
+  } catch (error) {
+    unstable_rethrow(error)
+    return { saved: true }
+  }
   redirect("/medic/appointments?completed=1")
 }
