@@ -84,6 +84,7 @@ export async function completeAppointment(
     revalidatePath("/medic/appointments/history")
     revalidatePath("/patient/appointments")
     revalidatePath("/patient/appointments/history")
+    revalidatePath("/patient/dashboard")
     revalidatePath("/patient/prescriptions")
   } catch (error) {
     unstable_rethrow(error)

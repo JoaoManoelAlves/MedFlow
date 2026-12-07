@@ -71,7 +71,7 @@ MedFlow/
     │   │   ├── signin/page.tsx     # Login
     │   │   └── signup/page.tsx     # Cadastro de conta
     │   ├── (patients)/patient/
-    │   │   ├── dashboard/page.tsx  # Página inicial da área do paciente
+    │   │   ├── dashboard/page.tsx  # Calendário e tabela de consultas pendentes
     │   │   ├── onboard/page.tsx    # Complemento do cadastro
     │   │   ├── me/page.tsx         # Perfil do paciente
     │   │   ├── appointments/

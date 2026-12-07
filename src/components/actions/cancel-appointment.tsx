@@ -46,6 +46,7 @@ export async function cancelAppointment(appointmentId: string) {
 
   revalidatePath("/patient/appointments")
   revalidatePath("/patient/appointments/history")
+  revalidatePath("/patient/dashboard")
   revalidatePath("/medic/appointments")
   revalidatePath("/medic/appointments/[appointmentId]", "page")
   redirect("/patient/appointments?canceled=1")

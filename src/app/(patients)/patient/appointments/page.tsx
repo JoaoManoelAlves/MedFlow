@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card"
 import { appointmentDate } from "@/lib/appointment-date"
 import { auth } from "@/lib/auth"
+import { getPendingPatientAppointments } from "@/lib/patient-appointments"
 import { prisma } from "@/lib/prisma"
 
 export default async function PatientAppointmentsPage({
@@ -38,15 +39,7 @@ export default async function PatientAppointmentsPage({
       orderBy: [{ user: { name: "asc" } }, { id: "asc" }],
       select: { id: true, user: { select: { name: true } } },
     }),
-    prisma.appointment.findMany({
-      where: { patientId: patient.id, status: "SCHEDULED", encounter: null },
-      orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
-      select: {
-        id: true,
-        scheduledAt: true,
-        doctor: { select: { user: { select: { name: true } } } },
-      },
-    }),
+    getPendingPatientAppointments(patient.id),
   ])
 
   return (
