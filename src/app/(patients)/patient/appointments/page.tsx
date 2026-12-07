@@ -2,6 +2,7 @@ import Link from "next/link"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
+import { CancelAppointmentDialog } from "@/components/forms/cancel-appointment-dialog"
 import { CreateAppointmentForm } from "@/components/forms/create-appointment-form"
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -15,7 +16,11 @@ import { appointmentDate } from "@/lib/appointment-date"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
-export default async function PatientAppointmentsPage() {
+export default async function PatientAppointmentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ canceled?: string | string[] }>
+}) {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session) redirect("/signin")
   if (session.user.role !== "PATIENT") redirect("/medic/dashboard")
@@ -26,6 +31,7 @@ export default async function PatientAppointmentsPage() {
   })
   if (!patient) redirect("/patient/onboard")
 
+  const { canceled } = await searchParams
   const [doctors, appointments] = await Promise.all([
     prisma.doctor.findMany({
       where: { user: { role: "MEDIC" } },
@@ -54,6 +60,12 @@ export default async function PatientAppointmentsPage() {
           Ver histórico
         </Link>
       </header>
+
+      {canceled === "1" && (
+        <p role="status" className="text-sm font-medium">
+          Agendamento cancelado. Você pode consultá-lo no histórico.
+        </p>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section aria-labelledby="new-appointment">
@@ -88,22 +100,30 @@ export default async function PatientAppointmentsPage() {
             <CardContent>
               {appointments.length > 0 ? (
                 <ul className="divide-y divide-border">
-                  {appointments.map(({ id, doctor, scheduledAt }) => (
-                    <li
-                      key={id}
-                      className="space-y-1 py-3 first:pt-0 last:pb-0"
-                    >
-                      <p className="font-medium wrap-break-word">
-                        {doctor.user.name}
-                      </p>
-                      <time
-                        dateTime={scheduledAt.toISOString()}
-                        className="block text-muted-foreground"
+                  {appointments.map(({ id, doctor, scheduledAt }) => {
+                    const scheduledAtLabel = appointmentDate.format(scheduledAt)
+                    return (
+                      <li
+                        key={id}
+                        className="space-y-1 py-3 first:pt-0 last:pb-0"
                       >
-                        {appointmentDate.format(scheduledAt)}
-                      </time>
-                    </li>
-                  ))}
+                        <p className="font-medium wrap-break-word">
+                          {doctor.user.name}
+                        </p>
+                        <time
+                          dateTime={scheduledAt.toISOString()}
+                          className="block text-muted-foreground"
+                        >
+                          {scheduledAtLabel}
+                        </time>
+                        <CancelAppointmentDialog
+                          appointmentId={id}
+                          doctorName={doctor.user.name}
+                          scheduledAtLabel={scheduledAtLabel}
+                        />
+                      </li>
+                    )
+                  })}
                 </ul>
               ) : (
                 <p className="text-sm text-muted-foreground">

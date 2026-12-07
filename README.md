@@ -75,7 +75,7 @@ MedFlow/
     │   │   ├── onboard/page.tsx    # Complemento do cadastro
     │   │   ├── me/page.tsx         # Perfil do paciente
     │   │   ├── appointments/
-    │   │   │   ├── page.tsx        # Criação e consulta de agendamentos
+    │   │   │   ├── page.tsx        # Criação, consulta e cancelamento de agendamentos
     │   │   │   └── history/page.tsx # Histórico de consultas concluídas ou canceladas
     │   │   └── prescriptions/page.tsx # Receitas do paciente
     │   ├── (medics)/medic/
