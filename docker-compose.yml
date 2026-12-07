@@ -1,8 +1,7 @@
 services:
   postgres:
     image: postgres:18
-    container_name: app-db
-    restart: always
+    restart: unless-stopped
     environment: &postgres_env
       POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
@@ -19,8 +18,7 @@ services:
 
   app:
     build: .
-    container_name: app-next
-    restart: always
+    init: true
     ports:
       - "127.0.0.1:3000:3000"
     environment:
@@ -40,17 +38,21 @@ services:
           `postgresql://$${user}:$${password}@postgres:5432/$${database}?schema=public`;
         ')
         export DATABASE_URL
-        bun install --frozen-lockfile
-        bun run prisma generate --config prisma7.config.ts
         bun run prisma db push --config prisma7.config.ts
         exec bun run dev --hostname 0.0.0.0
-    volumes:
-      - .:/app
-      - node_modules:/app/node_modules
-    tmpfs:
-      - /app/.next:uid=1000,gid=1000,mode=0755
-      - /app/src/generated/prisma:uid=1000,gid=1000,mode=0755
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+          ignore:
+            - generated/prisma/
+        - action: rebuild
+          path: .
+          ignore:
+            - src/
+            - README.md
+            - docker-compose.yml
 
 volumes:
   pgdata:
-  node_modules:

@@ -36,7 +36,7 @@ O MedFlow é uma aplicação web em desenvolvimento que reúne agendamentos, ate
 
    ```sh
    bun run prisma db push 
-   bun run prisma generate
+   bun run prisma generate 
    bun run dev
    ```
 
@@ -44,13 +44,15 @@ O MedFlow é uma aplicação web em desenvolvimento que reúne agendamentos, ate
 
 ### Com Docker Compose
 
-Com o Docker em execução, copie `.env.example` para `.env` e configure `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL` (`http://localhost:3000`). Rode o comando abaixo na raiz do projeto.
+Com o Docker em execução e o Compose 2.22 ou superior, copie `.env.example` para `.env` e configure `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` e `BETTER_AUTH_SECRET`. Use `http://localhost:3000` em `BETTER_AUTH_URL` e acesse a aplicação por esse endereço.
 
 ```sh
 docker compose up -d
 ```
 
-O Compose inicia o PostgreSQL e a aplicação, monta o projeto e prepara o schema automaticamente. A aplicação monta sua própria `DATABASE_URL` a partir das variáveis `POSTGRES_*`.
+A imagem instala as dependências e gera o cliente Prisma durante a construção. Na inicialização, a aplicação espera o PostgreSQL responder, monta sua `DATABASE_URL` a partir de `POSTGRES_*` e aplica o schema com `prisma db push`. O PostgreSQL usa essas variáveis para criar o banco e o usuário ao inicializar um volume vazio. Para reutilizar o volume existente, use as credenciais desse banco.
+
+Para trabalhar com recarga automática, use `docker compose up --build --watch`. O Compose sincroniza as alterações em `src` e reconstrói a imagem ao detectar alterações nas dependências, no schema Prisma ou na configuração de build.
 
 Em qualquer opção, acesse [a página de cadastro](http://localhost:3000/signup) ou [a página de login](http://localhost:3000/signin). Para testar um agendamento, complete primeiro um perfil médico e depois crie a consulta na área do paciente. Use dados fictícios no ambiente de desenvolvimento.
 

@@ -12,8 +12,11 @@ COPY --chown=node:node package.json bun.lock ./
 
 RUN bun install --frozen-lockfile
 
-COPY --chown=node:node . .
+COPY --chown=node:node prisma/ ./prisma/
+COPY --chown=node:node prisma7.config.ts ./
 RUN bun run prisma generate --config prisma7.config.ts
+
+COPY --chown=node:node . .
 
 EXPOSE 3000
 
