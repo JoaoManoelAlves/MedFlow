@@ -80,6 +80,7 @@ export async function completeAppointment(
   }
 
   try {
+    revalidatePath("/medic/dashboard")
     revalidatePath("/medic/appointments")
     revalidatePath("/medic/appointments/history")
     revalidatePath("/patient/appointments")

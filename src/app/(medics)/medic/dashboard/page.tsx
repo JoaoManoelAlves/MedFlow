@@ -1,24 +1,68 @@
 import Link from "next/link"
 
+import { AppointmentCalendarCard } from "@/components/calendars/appointment-calendar-card"
+import { AppointmentsTable } from "@/components/tables/appointment-table"
 import { buttonVariants } from "@/components/ui/button"
-import { requireDoctor } from "@/lib/medic-appointments"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  pendingMedicAppointments,
+  requireDoctor,
+} from "@/lib/medic-appointments"
+import { prisma } from "@/lib/prisma"
 
 export default async function MedicDashboard() {
-  await requireDoctor()
+  const doctor = await requireDoctor()
+  const appointments = await prisma.appointment.findMany({
+    where: pendingMedicAppointments(doctor.id),
+    orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      scheduledAt: true,
+      patient: { select: { user: { select: { name: true } } } },
+      doctor: { select: { user: { select: { name: true } } } },
+    },
+  })
 
   return (
-    <main className="w-full max-w-5xl space-y-4 self-start py-4">
-      <h1 className="text-2xl font-semibold">Painel médico</h1>
-      <div className="flex flex-wrap gap-2">
-        <Link href="/medic/appointments" className={buttonVariants()}>
-          Ver agendamentos
-        </Link>
-        <Link
-          href="/medic/me"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          Meu perfil
-        </Link>
+    <main className="w-full max-w-6xl space-y-6 self-start py-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Painel médico</h1>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/medic/appointments" className={buttonVariants()}>
+            Ver agendamentos
+          </Link>
+          <Link
+            href="/medic/me"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Meu perfil
+          </Link>
+        </div>
+      </header>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
+        <AppointmentCalendarCard appointments={appointments} />
+
+        <Card size="sm" className="min-w-0">
+          <CardHeader>
+            <CardTitle>
+              <h2 id="scheduled-appointments">Consultas agendadas</h2>
+            </CardTitle>
+            <CardDescription>Datas e horários de Brasília.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AppointmentsTable
+              appointments={appointments}
+              labelledBy="scheduled-appointments"
+            />
+          </CardContent>
+        </Card>
       </div>
     </main>
   )

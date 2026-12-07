@@ -79,7 +79,7 @@ MedFlow/
     │   │   │   └── history/page.tsx # Histórico de consultas concluídas ou canceladas
     │   │   └── prescriptions/page.tsx # Receitas do paciente
     │   ├── (medics)/medic/
-    │   │   ├── dashboard/page.tsx  # Painel médico
+    │   │   ├── dashboard/page.tsx  # Calendário e tabela das consultas pendentes do médico
     │   │   ├── onboard/page.tsx    # Cadastro do CRM
     │   │   ├── me/page.tsx         # Perfil médico
     │   │   └── appointments/

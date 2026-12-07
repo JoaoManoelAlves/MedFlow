@@ -70,6 +70,7 @@ export async function createAppointment(
   try {
     revalidatePath("/patient/appointments")
     revalidatePath("/patient/dashboard")
+    revalidatePath("/medic/dashboard")
   } catch (error) {
     unstable_rethrow(error)
     return {

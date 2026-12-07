@@ -2,6 +2,7 @@ import Link from "next/link"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
+import { AppointmentCalendarCard } from "@/components/calendars/appointment-calendar-card"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
@@ -22,8 +23,6 @@ import { APPOINTMENT_TIME_ZONE } from "@/lib/appointment-date"
 import { auth } from "@/lib/auth"
 import { getPendingPatientAppointments } from "@/lib/patient-appointments"
 import { prisma } from "@/lib/prisma"
-
-import { AppointmentCalendar } from "@/components/calendars/appointment-calendar"
 
 const dayFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
@@ -47,7 +46,6 @@ export default async function PatientDashboard() {
   if (!patient) redirect("/patient/onboard")
 
   const appointments = await getPendingPatientAppointments(patient.id)
-  const today = new Date()
 
   return (
     <main className="w-full max-w-6xl space-y-6 self-start py-4">
@@ -62,28 +60,7 @@ export default async function PatientDashboard() {
       </header>
 
       <div className="grid items-start gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
-        <Card size="sm">
-          <CardHeader>
-            <CardTitle>
-              <h2>Calendário de consultas</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <AppointmentCalendar
-              scheduledTimes={appointments.map(({ scheduledAt }) =>
-                scheduledAt.getTime()
-              )}
-              today={today.getTime()}
-            />
-            <p className="flex items-center gap-2 text-muted-foreground">
-              <span
-                aria-hidden="true"
-                className="size-1.5 shrink-0 rounded-full bg-primary"
-              />
-              Dia com consulta agendada
-            </p>
-          </CardContent>
-        </Card>
+        <AppointmentCalendarCard appointments={appointments} />
 
         <Card size="sm" className="min-w-0">
           <CardHeader>
