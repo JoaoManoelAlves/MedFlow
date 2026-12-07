@@ -22,8 +22,10 @@ export default async function PatientAppointmentHistoryPage() {
     select: {
       appointments: {
         where: {
-          scheduledAt: { lt: new Date() },
-          status: { in: ["COMPLETED", "CANCELED"] },
+          OR: [
+            { status: "CANCELED" },
+            { status: "COMPLETED", scheduledAt: { lt: new Date() } },
+          ],
         },
         orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
         select: {
@@ -82,7 +84,7 @@ export default async function PatientAppointmentHistoryPage() {
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Você ainda não tem consultas passadas concluídas ou canceladas.
+              Você ainda não tem consultas concluídas ou canceladas.
             </p>
           )}
         </CardContent>
