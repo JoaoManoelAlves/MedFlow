@@ -2,12 +2,6 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { OnboardMedicForm } from "@/components/forms/onboard-medic-form"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
@@ -25,18 +19,14 @@ export default async function MedicOnboardPage() {
   if (doctor) redirect("/medic/dashboard")
 
   return (
-    <main className="w-full max-w-md" lang="pt-BR">
-      <Card>
-        <CardHeader>
-          <h1 className="text-xl font-semibold">Complete seu perfil médico</h1>
-          <CardDescription>
-            Informe seu CRM para acessar o painel médico.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OnboardMedicForm />
-        </CardContent>
-      </Card>
-    </main>
+    <div className="space-y-8">
+      <header className="space-y-3">
+        <h1 className="page-title wrap-anywhere">Complete seu perfil médico</h1>
+        <p className="text-muted-foreground">
+          Informe seu CRM para acessar o painel médico.
+        </p>
+      </header>
+      <OnboardMedicForm />
+    </div>
   )
 }

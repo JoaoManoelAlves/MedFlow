@@ -24,7 +24,7 @@ export default async function MedicAppointmentHistoryPage() {
   })
 
   return (
-    <main className="w-full max-w-5xl space-y-6 self-start py-4">
+    <main className="min-w-0 space-y-8">
       <header className="space-y-2">
         <Link
           href="/medic/appointments"
@@ -32,7 +32,7 @@ export default async function MedicAppointmentHistoryPage() {
         >
           Voltar aos agendamentos
         </Link>
-        <h1 className="text-2xl font-semibold">Histórico de consultas</h1>
+        <h1 className="page-title">Histórico de consultas</h1>
         {appointments.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Datas e horários agendados no horário de Brasília.
@@ -60,12 +60,12 @@ export default async function MedicAppointmentHistoryPage() {
                       {appointmentDate.format(scheduledAt)}
                     </time>
                   </div>
-                  <Badge variant="secondary">Concluída</Badge>
+                  <Badge variant="success">Concluída</Badge>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="empty-state">
               Você ainda não tem consultas concluídas.
             </p>
           )}

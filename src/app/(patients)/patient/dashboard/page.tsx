@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { AppointmentCalendarCard } from "@/components/calendars/appointment-calendar-card"
+import { AppointmentSummary } from "@/components/calendars/appointment-summary"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
@@ -11,28 +12,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { APPOINTMENT_TIME_ZONE } from "@/lib/appointment-date"
+import { AppointmentsTable } from "@/components/tables/appointment-table"
 import { auth } from "@/lib/auth"
 import { getPendingPatientAppointments } from "@/lib/patient-appointments"
 import { prisma } from "@/lib/prisma"
-
-const dayFormat = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeZone: APPOINTMENT_TIME_ZONE,
-})
-
-const timeFormat = new Intl.DateTimeFormat("pt-BR", {
-  timeStyle: "short",
-  timeZone: APPOINTMENT_TIME_ZONE,
-})
 
 export default async function PatientDashboard() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -48,21 +31,18 @@ export default async function PatientDashboard() {
   const appointments = await getPendingPatientAppointments(patient.id)
 
   return (
-    <main className="w-full max-w-6xl space-y-6 self-start py-4">
+    <main className="min-w-0 space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Painel do paciente</h1>
-        <Link
-          href="/patient/appointments"
-          className={buttonVariants({ variant: "outline" })}
-        >
+        <h1 className="page-title">Painel do paciente</h1>
+        <Link href="/patient/appointments" className={buttonVariants()}>
           Gerenciar agendamentos
         </Link>
       </header>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
-        <AppointmentCalendarCard appointments={appointments} />
+      <AppointmentSummary appointments={appointments} />
 
-        <Card size="sm" className="min-w-0">
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>
               <h2 id="scheduled-appointments">Consultas agendadas</h2>
@@ -70,49 +50,16 @@ export default async function PatientDashboard() {
             <CardDescription>Datas e horários de Brasília.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table
-              aria-labelledby="scheduled-appointments"
-              className="[&_td]:px-1.5 sm:[&_td]:px-3 [&_th]:px-1.5 sm:[&_th]:px-3"
-            >
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">Dia</TableHead>
-                  <TableHead scope="col">Hora</TableHead>
-                  <TableHead scope="col">Paciente</TableHead>
-                  <TableHead scope="col">Médico</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {appointments.map(({ id, doctor, scheduledAt }) => (
-                  <TableRow key={id}>
-                    <TableCell>
-                      <time dateTime={scheduledAt.toISOString()}>
-                        {dayFormat.format(scheduledAt)}
-                      </time>
-                    </TableCell>
-                    <TableCell>{timeFormat.format(scheduledAt)}</TableCell>
-                    <TableCell className="min-w-16 wrap-anywhere whitespace-normal">
-                      {session.user.name}
-                    </TableCell>
-                    <TableCell className="min-w-16 wrap-anywhere whitespace-normal">
-                      {doctor.user.name}
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {appointments.length === 0 && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="py-6 whitespace-normal text-muted-foreground"
-                    >
-                      Você não tem consultas pendentes.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+            <AppointmentsTable
+              appointments={appointments.map((appointment) => ({
+                ...appointment,
+                patient: { user: { name: session.user.name } },
+              }))}
+              labelledBy="scheduled-appointments"
+            />
           </CardContent>
         </Card>
+        <AppointmentCalendarCard appointments={appointments} />
       </div>
     </main>
   )

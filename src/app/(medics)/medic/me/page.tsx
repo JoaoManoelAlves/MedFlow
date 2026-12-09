@@ -26,7 +26,7 @@ export default async function MedicMePage() {
   if (!doctor) redirect("/medic/onboard")
 
   return (
-    <main className="w-full max-w-2xl space-y-6 self-start py-4" lang="pt-BR">
+    <main className="max-w-3xl space-y-8" lang="pt-BR">
       <header className="space-y-2">
         <Link
           href="/medic/dashboard"
@@ -34,7 +34,7 @@ export default async function MedicMePage() {
         >
           Voltar ao painel
         </Link>
-        <h1 className="text-2xl font-semibold">Meu perfil</h1>
+        <h1 className="page-title">Meu perfil</h1>
       </header>
 
       <Card>

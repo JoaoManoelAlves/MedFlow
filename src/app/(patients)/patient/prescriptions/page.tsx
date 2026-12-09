@@ -32,7 +32,9 @@ export default async function PatientPrescriptionsPage() {
       encounter: {
         select: {
           appointment: {
-            select: { doctor: { select: { user: { select: { name: true } } } } },
+            select: {
+              doctor: { select: { user: { select: { name: true } } } },
+            },
           },
         },
       },
@@ -40,13 +42,13 @@ export default async function PatientPrescriptionsPage() {
   })
 
   return (
-    <main className="w-full max-w-5xl space-y-6 self-start py-4">
-      <h1 className="text-2xl font-semibold">Prescrições</h1>
+    <main className="min-w-0 space-y-8">
+      <h1 className="page-title">Prescrições</h1>
 
       {prescriptions.length === 0 ? (
         <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-4 text-center">
-            <FileText className="size-6 text-muted-foreground" aria-hidden="true" />
+          <CardContent className="flex flex-col items-center gap-3 py-6 text-center">
+            <FileText className="size-7 text-primary" aria-hidden="true" />
             <h2 className="font-medium">Nenhuma prescrição disponível</h2>
             <p className="text-muted-foreground">
               As prescrições dos seus atendimentos aparecerão aqui.
@@ -70,7 +72,9 @@ export default async function PatientPrescriptionsPage() {
                   </p>
                 </CardHeader>
                 <CardContent>
-                  <p className="wrap-break-word whitespace-pre-wrap">{content}</p>
+                  <p className="wrap-break-word whitespace-pre-wrap">
+                    {content}
+                  </p>
                 </CardContent>
               </Card>
             </li>

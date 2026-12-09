@@ -1,7 +1,5 @@
+import { PageLoading } from "@/components/page-state"
+
 export default function PrescriptionsLoading() {
-  return (
-    <p role="status" className="text-sm">
-      Carregando prescrições…
-    </p>
-  )
+  return <PageLoading message="Carregando prescrições…" />
 }

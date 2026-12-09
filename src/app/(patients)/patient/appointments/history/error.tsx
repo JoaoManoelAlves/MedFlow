@@ -1,5 +1,6 @@
 "use client"
 
+import { PageError } from "@/components/page-state"
 import { Button } from "@/components/ui/button"
 
 export default function AppointmentHistoryError({
@@ -8,11 +9,10 @@ export default function AppointmentHistoryError({
   retry: () => void
 }) {
   return (
-    <div className="space-y-4">
-      <p role="alert">Não foi possível carregar o histórico de consultas.</p>
+    <PageError message="Não foi possível carregar o histórico de consultas.">
       <Button type="button" onClick={retry}>
         Tentar novamente
       </Button>
-    </div>
+    </PageError>
   )
 }

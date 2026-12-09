@@ -66,7 +66,7 @@ export function CreateAppointmentForm({
           <select
             id="doctorId"
             {...form.register("doctorId")}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="form-control pr-8"
             required
           >
             <option value="">Selecione um médico</option>
@@ -120,7 +120,10 @@ export function CreateAppointmentForm({
         </p>
       )}
       {isSubmitSuccessful && !isSubmitting && (
-        <p role="status" className="text-sm">
+        <p
+          role="status"
+          className="rounded-lg bg-success px-4 py-3 text-sm text-success-foreground"
+        >
           Consulta agendada com sucesso.{warning && ` ${warning}`}
         </p>
       )}

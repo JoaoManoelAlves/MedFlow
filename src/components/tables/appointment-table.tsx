@@ -1,3 +1,6 @@
+import { CalendarDays } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
 import {
   Table,
   TableBody,
@@ -32,10 +35,25 @@ export function AppointmentsTable({
   appointments: readonly AppointmentTableRow[]
   labelledBy: string
 }) {
+  if (appointments.length === 0) {
+    return (
+      <div
+        role="group"
+        aria-labelledby={labelledBy}
+        className="grid justify-items-center gap-3 rounded-xl border border-dashed px-4 py-9 text-center"
+      >
+        <CalendarDays className="size-6 text-primary" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground">
+          Você não tem consultas pendentes.
+        </p>
+      </div>
+    )
+  }
+
   return (
     <Table
       aria-labelledby={labelledBy}
-      className="[&_td]:px-1.5 sm:[&_td]:px-3 [&_th]:px-1.5 sm:[&_th]:px-3"
+      className="border-separate border-spacing-y-2"
     >
       <TableHeader>
         <TableRow>
@@ -43,35 +61,34 @@ export function AppointmentsTable({
           <TableHead scope="col">Hora</TableHead>
           <TableHead scope="col">Paciente</TableHead>
           <TableHead scope="col">Médico</TableHead>
+          <TableHead scope="col">Status</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {appointments.map(({ id, scheduledAt, patient, doctor }) => (
-          <TableRow key={id}>
-            <TableCell>
+          <TableRow
+            key={id}
+            className="bg-secondary text-secondary-foreground hover:bg-secondary/85"
+          >
+            <TableCell className="rounded-l-lg font-semibold tabular-nums">
               <time dateTime={scheduledAt.toISOString()}>
                 {dayFormat.format(scheduledAt)}
               </time>
             </TableCell>
-            <TableCell>{timeFormat.format(scheduledAt)}</TableCell>
+            <TableCell className="font-semibold tabular-nums">
+              {timeFormat.format(scheduledAt)}
+            </TableCell>
             <TableCell className="min-w-16 wrap-anywhere whitespace-normal">
               {patient.user.name}
             </TableCell>
             <TableCell className="min-w-16 wrap-anywhere whitespace-normal">
               {doctor.user.name}
             </TableCell>
-          </TableRow>
-        ))}
-        {appointments.length === 0 && (
-          <TableRow>
-            <TableCell
-              colSpan={4}
-              className="py-6 whitespace-normal text-muted-foreground"
-            >
-              Você não tem consultas pendentes.
+            <TableCell className="rounded-r-lg">
+              <Badge>Agendada</Badge>
             </TableCell>
           </TableRow>
-        )}
+        ))}
       </TableBody>
     </Table>
   )

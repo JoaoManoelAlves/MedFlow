@@ -1,17 +1,30 @@
-import { Geist, Geist_Mono, Inter, Noto_Sans } from "next/font/google"
+import type { Metadata } from "next"
+import localFont from "next/font/local"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
-import { TooltipProvider } from "@/components/ui/tooltip"; 
-const notoSansHeading = Noto_Sans({subsets:['latin'],variable:'--font-heading'});
+import { TooltipProvider } from "@/components/ui/tooltip"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
+const inter = localFont({
+  src: "./fonts/inter.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
 })
+
+const playfair = localFont({
+  src: "./fonts/playfair-italic.woff2",
+  variable: "--font-playfair",
+  weight: "400",
+  style: "italic",
+  display: "swap",
+  preload: false,
+})
+
+export const metadata: Metadata = {
+  title: "MediFlow",
+  description: "Agendamentos, atendimentos e prescrições em um só lugar.",
+}
 
 export default function RootLayout({
   children,
@@ -20,9 +33,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, notoSansHeading.variable)}
+      className={`${inter.variable} ${playfair.variable}`}
     >
       <body>
         <TooltipProvider>

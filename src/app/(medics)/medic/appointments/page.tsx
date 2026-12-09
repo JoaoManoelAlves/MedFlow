@@ -45,7 +45,7 @@ export default async function MedicAppointmentsPage({
   ]
 
   return (
-    <main className="w-full max-w-5xl space-y-6 self-start py-4">
+    <main className="min-w-0 space-y-8">
       <header className="space-y-2">
         <Link
           href="/medic/dashboard"
@@ -53,7 +53,7 @@ export default async function MedicAppointmentsPage({
         >
           Voltar ao painel
         </Link>
-        <h1 className="text-2xl font-semibold">Agendamentos</h1>
+        <h1 className="page-title">Agendamentos</h1>
         <p className="text-sm text-muted-foreground">
           Datas e horários de Brasília. O prontuário abre a partir do horário
           agendado.
@@ -61,7 +61,10 @@ export default async function MedicAppointmentsPage({
       </header>
 
       {completed === "1" && (
-        <p role="status" className="rounded-md bg-muted px-4 py-3 text-sm">
+        <p
+          role="status"
+          className="rounded-lg bg-success px-4 py-3 text-sm font-medium text-success-foreground"
+        >
           Atendimento concluído e receita salva.
         </p>
       )}
@@ -73,13 +76,13 @@ export default async function MedicAppointmentsPage({
           </CardHeader>
           <CardContent>
             {appointments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+              <p className="empty-state">{emptyMessage}</p>
             ) : (
-              <ul className="divide-y">
+              <ul className="space-y-3">
                 {appointments.map(({ id, patient, scheduledAt }) => (
                   <li
                     key={id}
-                    className="flex flex-col items-start gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                    className="appointment-item flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
                       <p className="font-medium wrap-break-word">
@@ -87,7 +90,7 @@ export default async function MedicAppointmentsPage({
                       </p>
                       <time
                         dateTime={scheduledAt.toISOString()}
-                        className="block text-sm text-muted-foreground"
+                        className="block text-sm"
                       >
                         {appointmentDate.format(scheduledAt)}
                       </time>

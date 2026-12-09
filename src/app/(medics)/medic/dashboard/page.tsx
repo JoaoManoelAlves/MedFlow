@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { AppointmentCalendarCard } from "@/components/calendars/appointment-calendar-card"
 import { AppointmentsTable } from "@/components/tables/appointment-table"
+import { AppointmentSummary } from "@/components/calendars/appointment-summary"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
@@ -30,9 +31,9 @@ export default async function MedicDashboard() {
   })
 
   return (
-    <main className="w-full max-w-6xl space-y-6 self-start py-4">
+    <main className="min-w-0 space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Painel médico</h1>
+        <h1 className="page-title">Painel médico</h1>
         <div className="flex flex-wrap gap-2">
           <Link href="/medic/appointments" className={buttonVariants()}>
             Ver agendamentos
@@ -46,10 +47,10 @@ export default async function MedicDashboard() {
         </div>
       </header>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
-        <AppointmentCalendarCard appointments={appointments} />
+      <AppointmentSummary appointments={appointments} />
 
-        <Card size="sm" className="min-w-0">
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>
               <h2 id="scheduled-appointments">Consultas agendadas</h2>
@@ -63,6 +64,7 @@ export default async function MedicDashboard() {
             />
           </CardContent>
         </Card>
+        <AppointmentCalendarCard appointments={appointments} />
       </div>
     </main>
   )

@@ -43,9 +43,9 @@ export default async function PatientAppointmentsPage({
   ])
 
   return (
-    <main className="w-full max-w-5xl space-y-6 self-start py-4">
+    <main className="min-w-0 space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Agendamentos</h1>
+        <h1 className="page-title">Agendamentos</h1>
         <Link
           href="/patient/appointments/history"
           className={buttonVariants({ variant: "outline" })}
@@ -55,7 +55,10 @@ export default async function PatientAppointmentsPage({
       </header>
 
       {canceled === "1" && (
-        <p role="status" className="text-sm font-medium">
+        <p
+          role="status"
+          className="rounded-lg bg-success px-4 py-3 text-sm font-medium text-success-foreground"
+        >
           Agendamento cancelado. Você pode consultá-lo no histórico.
         </p>
       )}
@@ -72,7 +75,7 @@ export default async function PatientAppointmentsPage({
               {doctors.length > 0 ? (
                 <CreateAppointmentForm doctors={doctors} />
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <p className="empty-state">
                   Ainda não há médicos cadastrados para agendamento.
                 </p>
               )}
@@ -92,20 +95,17 @@ export default async function PatientAppointmentsPage({
             </CardHeader>
             <CardContent>
               {appointments.length > 0 ? (
-                <ul className="divide-y divide-border">
+                <ul className="space-y-3">
                   {appointments.map(({ id, doctor, scheduledAt }) => {
                     const scheduledAtLabel = appointmentDate.format(scheduledAt)
                     return (
-                      <li
-                        key={id}
-                        className="space-y-1 py-3 first:pt-0 last:pb-0"
-                      >
+                      <li key={id} className="appointment-item space-y-1">
                         <p className="font-medium wrap-break-word">
                           {doctor.user.name}
                         </p>
                         <time
                           dateTime={scheduledAt.toISOString()}
-                          className="block text-muted-foreground"
+                          className="block text-sm"
                         >
                           {scheduledAtLabel}
                         </time>
@@ -119,9 +119,7 @@ export default async function PatientAppointmentsPage({
                   })}
                 </ul>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  Você não tem consultas pendentes.
-                </p>
+                <p className="empty-state">Você não tem consultas pendentes.</p>
               )}
             </CardContent>
           </Card>

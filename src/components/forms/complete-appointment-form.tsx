@@ -12,8 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { ENCOUNTER_TEXT_MAX_LENGTH } from "@/lib/encounter-fields"
 
-const textareaClassName =
-  "min-h-32 resize-y rounded-md border border-input bg-background px-3 py-2 text-base focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+const textareaClassName = "form-control min-h-32 resize-y"
 
 export function CompleteAppointmentForm({
   appointmentId,
@@ -22,28 +21,35 @@ export function CompleteAppointmentForm({
 }) {
   const [notes, setNotes] = useState("")
   const [prescription, setPrescription] = useState("")
-  const [state, formAction, pending] = useActionState<CompletionState, FormData>(
-    async (previousState, formData) => {
-      try {
-        return await completeAppointment(appointmentId, previousState, formData)
-      } catch (error) {
-        unstable_rethrow(error)
-        return {
-          error:
-            "Não foi possível confirmar o atendimento. Confira o histórico antes de tentar novamente.",
-        }
+  const [state, formAction, pending] = useActionState<
+    CompletionState,
+    FormData
+  >(async (previousState, formData) => {
+    try {
+      return await completeAppointment(appointmentId, previousState, formData)
+    } catch (error) {
+      unstable_rethrow(error)
+      return {
+        error:
+          "Não foi possível confirmar o atendimento. Confira o histórico antes de tentar novamente.",
       }
-    },
-    {}
-  )
+    }
+  }, {})
 
   if (state.saved) {
     return (
       <div className="space-y-4">
-        <p role="status">
+        <p
+          role="status"
+          className="rounded-lg bg-success px-4 py-3 text-sm text-success-foreground"
+        >
           Atendimento salvo. Não foi possível atualizar a lista de agendamentos.
         </p>
-        <Link href="/medic/appointments" prefetch={false} className={buttonVariants()}>
+        <Link
+          href="/medic/appointments"
+          prefetch={false}
+          className={buttonVariants()}
+        >
           Voltar aos agendamentos
         </Link>
       </div>

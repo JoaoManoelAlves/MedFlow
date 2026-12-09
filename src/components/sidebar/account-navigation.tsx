@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, type ReactNode } from "react"
+import { useActionState, useEffect, useState, type ReactNode } from "react"
 import {
   CalendarDays,
   CalendarPlus,
@@ -8,28 +8,25 @@ import {
   History,
   House,
   LogOut,
+  Menu,
   UserRound,
   type LucideIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { unstable_rethrow, usePathname } from "next/navigation"
 
+import { AccessLayout } from "@/components/access-layout"
+import { Brand } from "@/components/brand"
 import { logout } from "@/components/actions/auth/logout"
+import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
-  useSidebar,
-} from "@/components/ui/sidebar"
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 
 type NavigationLink = {
   href: string
@@ -39,7 +36,7 @@ type NavigationLink = {
 }
 
 const patientLinks: NavigationLink[] = [
-  { href: "/patient/dashboard", label: "Dashboard", icon: House },
+  { href: "/patient/dashboard", label: "Painel", icon: House },
   { href: "/patient/appointments", label: "Agendamentos", icon: CalendarPlus },
   {
     href: "/patient/appointments/history",
@@ -51,7 +48,7 @@ const patientLinks: NavigationLink[] = [
 ]
 
 const medicLinks: NavigationLink[] = [
-  { href: "/medic/dashboard", label: "Dashboard", icon: House },
+  { href: "/medic/dashboard", label: "Painel", icon: House },
   {
     href: "/medic/appointments",
     label: "Agendamentos",
@@ -71,25 +68,35 @@ const navigation = {
   medic: { links: medicLinks, label: "do médico" },
 }
 
-function AccountSidebar({
-  pathname,
+export function AccountNavigation({
   area,
+  children,
 }: {
-  pathname: string
   area: keyof typeof navigation
+  children: ReactNode
 }) {
-  const [logoutState, logoutAction, isLoggingOut] = useActionState<{ error?: string }>(
-    async () => {
-      try {
-        return await logout()
-      } catch (error) {
-        unstable_rethrow(error)
-        return { error: "Não foi possível confirmar a saída. Tente novamente." }
-      }
-    },
-    {}
-  )
-  const { setOpenMobile } = useSidebar()
+  const pathname = usePathname()
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)")
+    function closeAtDesktop(event: MediaQueryListEvent) {
+      if (event.matches) setMenuOpen(false)
+    }
+
+    desktop.addEventListener("change", closeAtDesktop)
+    return () => desktop.removeEventListener("change", closeAtDesktop)
+  }, [])
+
+  const [logoutState, logoutAction, isLoggingOut] = useActionState<{
+    error?: string
+  }>(async () => {
+    try {
+      return await logout()
+    } catch (error) {
+      unstable_rethrow(error)
+      return { error: "Não foi possível confirmar a saída. Tente novamente." }
+    }
+  }, {})
   const { links, label: areaLabel } = navigation[area]
   const activeLink =
     links.find(({ href }) => pathname === href) ??
@@ -98,99 +105,146 @@ function AccountSidebar({
         includeSubpages && pathname.startsWith(`${href}/`)
     )
 
-  return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="flex-row items-center justify-between px-3 py-2 group-data-[collapsible=icon]:hidden">
-        <span className="text-sm font-semibold">Medflow</span>
-        <SidebarTrigger
-          className="md:hidden"
-          aria-label={`Fechar menu ${areaLabel}`}
-        />
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <nav aria-label={`Área ${areaLabel}`}>
-              <SidebarMenu>
-                {links.map(({ href, label, icon: Icon }) => (
-                  <SidebarMenuItem key={href}>
-                    <SidebarMenuButton
-                      render={
-                        <Link
-                          href={href}
-                          onNavigate={() => setOpenMobile(false)}
-                        />
-                      }
-                      isActive={activeLink?.href === href}
-                      aria-current={pathname === href ? "page" : undefined}
-                      tooltip={label}
-                    >
-                      <Icon aria-hidden="true" />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </nav>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <form action={logoutAction} aria-busy={isLoggingOut}>
-              <SidebarMenuButton
-                type="submit"
-                disabled={isLoggingOut}
-                tooltip={isLoggingOut ? "Saindo…" : "Sair"}
-                className="text-destructive hover:text-destructive"
-              >
-                <LogOut aria-hidden="true" />
-                <span className="group-data-[collapsible=icon]:sr-only">
-                  {isLoggingOut ? "Saindo…" : "Sair"}
-                </span>
-              </SidebarMenuButton>
-              {!isLoggingOut && <FieldError>{logoutState.error}</FieldError>}
-            </form>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
-  )
-}
-
-export function AccountNavigation({
-  area,
-  children,
-  defaultOpen,
-}: {
-  area: keyof typeof navigation
-  children: ReactNode
-  defaultOpen: boolean
-}) {
-  const pathname = usePathname()
-
   if (pathname === `/${area}/onboard`) {
-    return (
-      <div className="flex min-h-screen items-center justify-center p-4">
-        {children}
-      </div>
-    )
+    return <AccessLayout>{children}</AccessLayout>
   }
 
+  const logoutLabel = isLoggingOut ? "Saindo…" : "Sair"
+
   return (
-    <SidebarProvider defaultOpen={defaultOpen}>
-      <AccountSidebar pathname={pathname} area={area} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 items-center border-b px-4">
-          <SidebarTrigger
-            aria-label={`Alternar menu ${navigation[area].label}`}
-          />
-        </header>
-        <div className="flex flex-1 items-center justify-center p-4">
-          {children}
+    <>
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-2 focus:rounded-md focus:bg-background focus:px-4 focus:py-2"
+      >
+        Pular para o conteúdo
+      </a>
+      <header className="bg-brand-surface text-brand-foreground">
+        <div className="page-container flex min-h-18 flex-wrap items-center justify-between gap-x-6">
+          <Link
+            href={links[0].href}
+            className="rounded-lg focus-visible:outline-brand-foreground"
+          >
+            <Brand />
+          </Link>
+
+          <nav
+            aria-label={`Área ${areaLabel}`}
+            className="order-last hidden w-full lg:order-none lg:block lg:w-auto"
+          >
+            <ul className="flex flex-wrap items-center gap-x-5 xl:gap-x-7">
+              {links.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={
+                      pathname === href
+                        ? "page"
+                        : activeLink?.href === href
+                          ? "location"
+                          : undefined
+                    }
+                    className="flex min-h-12 items-center rounded-sm border-b-2 border-transparent text-sm font-medium transition-colors hover:border-brand-foreground/60 focus-visible:outline-brand-foreground aria-[current]:border-brand-foreground xl:text-base"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <form
+            action={logoutAction}
+            aria-busy={isLoggingOut}
+            className="hidden lg:block"
+          >
+            <Button
+              type="submit"
+              variant="ghost"
+              disabled={isLoggingOut}
+              className="border-brand-foreground/45 hover:bg-brand-foreground/15 hover:text-brand-foreground focus-visible:outline-brand-foreground"
+            >
+              <LogOut aria-hidden="true" /> {logoutLabel}
+            </Button>
+          </form>
+
+          <div className="lg:hidden">
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="border-brand-foreground/45 hover:bg-brand-foreground/15 hover:text-brand-foreground focus-visible:outline-brand-foreground"
+                  />
+                }
+                aria-label="Abrir menu"
+              >
+                <Menu aria-hidden="true" />
+              </SheetTrigger>
+              <SheetContent className="overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>Área {areaLabel}</SheetTitle>
+                </SheetHeader>
+                <nav aria-label={`Área ${areaLabel}`} className="px-4">
+                  <ul className="space-y-1">
+                    {links.map(({ href, label, icon: Icon }) => (
+                      <li key={href}>
+                        <Link
+                          href={href}
+                          onNavigate={() => setMenuOpen(false)}
+                          aria-current={
+                            pathname === href
+                              ? "page"
+                              : activeLink?.href === href
+                                ? "location"
+                                : undefined
+                          }
+                          className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 font-medium hover:bg-muted aria-[current]:bg-secondary aria-[current]:text-secondary-foreground"
+                        >
+                          <Icon
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <form
+                  action={logoutAction}
+                  aria-busy={isLoggingOut}
+                  className="mx-4 mt-4 space-y-3 border-t pt-4"
+                >
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={isLoggingOut}
+                    className="w-full"
+                  >
+                    <LogOut aria-hidden="true" /> {logoutLabel}
+                  </Button>
+                  {!isLoggingOut && (
+                    <FieldError>{logoutState.error}</FieldError>
+                  )}
+                </form>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
+      </header>
+
+      <div
+        id="conteudo"
+        tabIndex={-1}
+        className="page-container min-w-0 py-8 sm:py-10"
+      >
+        {!menuOpen && !isLoggingOut && logoutState.error && (
+          <FieldError className="mb-6">{logoutState.error}</FieldError>
+        )}
+        {children}
       </div>
-    </SidebarProvider>
+    </>
   )
 }

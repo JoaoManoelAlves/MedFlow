@@ -26,7 +26,7 @@ export function AppointmentCalendar({
       showOutsideDays={false}
       className="p-0"
       classNames={{
-        root: "w-full max-w-64",
+        root: "mx-auto w-full max-w-80",
         day: "relative grid aspect-square min-w-0 flex-1 place-items-center rounded-full text-sm",
       }}
       modifiers={{
@@ -36,7 +36,7 @@ export function AppointmentCalendar({
       }}
       modifiersClassNames={{
         scheduled:
-          "bg-primary/10 font-semibold after:absolute after:bottom-0.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']",
+          "bg-secondary font-semibold text-secondary-foreground after:absolute after:bottom-0.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-secondary-foreground after:content-['']",
       }}
       labels={{
         labelNav: () => "Navegação do calendário",

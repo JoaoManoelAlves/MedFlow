@@ -56,7 +56,12 @@ Para trabalhar com recarga automática, use `docker compose up --build --watch`.
 
 Em qualquer opção, acesse [a página de cadastro](http://localhost:3000/signup) ou [a página de login](http://localhost:3000/signin). Para testar um agendamento, complete primeiro um perfil médico e depois crie a consulta na área do paciente. Use dados fictícios no ambiente de desenvolvimento.
 
-O Next.js baixa as fontes da interface do Google Fonts. O ambiente precisa conseguir acessar esse serviço para compilar a aplicação.
+## Identidade visual
+
+A interface usa o tema claro por padrão. O atalho **D** alterna entre os temas.
+A paleta, a tipografia, os espaçamentos e os raios compartilhados ficam em `src/app/globals.css`.
+O Next.js carrega Inter e Playfair Display Italic dos arquivos locais em
+`src/app/fonts/`, que inclui as licenças OFL.
 
 ## Estrutura de pastas
 
@@ -68,12 +73,12 @@ MedFlow/
 ├── prisma7.config.ts               # Configuração da CLI do Prisma
 └── src/
     ├── app/                        # Rotas, layouts e estilos globais
-    │   ├── page.tsx                # Página inicial do template (/)
+    │   ├── page.tsx                # Página inicial (/)
     │   ├── (auth)/
     │   │   ├── signin/page.tsx     # Login
     │   │   └── signup/page.tsx     # Cadastro de conta
     │   ├── (patients)/patient/
-    │   │   ├── dashboard/page.tsx  # Calendário e tabela de consultas pendentes
+    │   │   ├── dashboard/page.tsx  # Resumo, calendário e agenda de consultas pendentes
     │   │   ├── onboard/page.tsx    # Complemento do cadastro
     │   │   ├── me/page.tsx         # Perfil do paciente
     │   │   ├── appointments/
@@ -81,7 +86,7 @@ MedFlow/
     │   │   │   └── history/page.tsx # Histórico de consultas concluídas ou canceladas
     │   │   └── prescriptions/page.tsx # Receitas do paciente
     │   ├── (medics)/medic/
-    │   │   ├── dashboard/page.tsx  # Calendário e tabela das consultas pendentes do médico
+    │   │   ├── dashboard/page.tsx  # Resumo, calendário e agenda do médico
     │   │   ├── onboard/page.tsx    # Cadastro do CRM
     │   │   ├── me/page.tsx         # Perfil médico
     │   │   └── appointments/

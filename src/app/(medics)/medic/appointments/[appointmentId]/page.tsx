@@ -34,7 +34,7 @@ export default async function MedicAppointmentPage({
   if (!appointment) notFound()
 
   return (
-    <main className="w-full max-w-3xl space-y-6 self-start py-4">
+    <main className="max-w-4xl space-y-8">
       <header className="space-y-2">
         <Link
           href="/medic/appointments"
@@ -42,7 +42,7 @@ export default async function MedicAppointmentPage({
         >
           Voltar aos agendamentos
         </Link>
-        <h1 className="text-2xl font-semibold">Prontuário do atendimento</h1>
+        <h1 className="page-title">Prontuário do atendimento</h1>
         <time
           dateTime={appointment.scheduledAt.toISOString()}
           className="block text-sm text-muted-foreground"

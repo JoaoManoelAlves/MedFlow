@@ -1,14 +1,14 @@
 "use client"
 
+import { PageError } from "@/components/page-state"
 import { Button } from "@/components/ui/button"
 
 export default function PrescriptionsError({ retry }: { retry: () => void }) {
   return (
-    <div className="space-y-4">
-      <p role="alert">Não foi possível carregar as prescrições.</p>
+    <PageError message="Não foi possível carregar as prescrições.">
       <Button type="button" onClick={retry}>
         Tentar novamente
       </Button>
-    </div>
+    </PageError>
   )
 }

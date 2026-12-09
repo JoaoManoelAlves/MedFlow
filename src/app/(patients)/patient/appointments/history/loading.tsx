@@ -1,7 +1,5 @@
+import { PageLoading } from "@/components/page-state"
+
 export default function AppointmentHistoryLoading() {
-  return (
-    <p role="status" className="text-sm">
-      Carregando histórico de consultas…
-    </p>
-  )
+  return <PageLoading message="Carregando histórico de consultas…" />
 }

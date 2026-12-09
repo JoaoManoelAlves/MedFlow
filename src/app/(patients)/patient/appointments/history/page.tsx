@@ -42,9 +42,9 @@ export default async function PatientAppointmentHistoryPage() {
   const { appointments } = patient
 
   return (
-    <main className="w-full max-w-5xl space-y-6 self-start py-4">
+    <main className="min-w-0 space-y-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Histórico de consultas</h1>
+        <h1 className="page-title">Histórico de consultas</h1>
         {appointments.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Datas e horários agendados no horário de Brasília.
@@ -74,7 +74,7 @@ export default async function PatientAppointmentHistoryPage() {
                   </div>
                   {status !== "SCHEDULED" && (
                     <Badge
-                      variant={status === "COMPLETED" ? "secondary" : "outline"}
+                      variant={status === "COMPLETED" ? "success" : "danger"}
                     >
                       {statusLabels[status]}
                     </Badge>
@@ -83,7 +83,7 @@ export default async function PatientAppointmentHistoryPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="empty-state">
               Você ainda não tem consultas concluídas ou canceladas.
             </p>
           )}

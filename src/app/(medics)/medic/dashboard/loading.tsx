@@ -1,7 +1,5 @@
+import { PageLoading } from "@/components/page-state"
+
 export default function DashboardLoading() {
-  return (
-    <p role="status" className="text-sm">
-      Carregando painel médico…
-    </p>
-  )
+  return <PageLoading message="Carregando painel médico…" layout="dashboard" />
 }

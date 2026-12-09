@@ -5,14 +5,7 @@ import { Controller, useForm } from "react-hook-form"
 import * as z from "zod"
 
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import Link from "next/link"
 import {
   Field,
   FieldError,
@@ -26,9 +19,7 @@ import { useRouter } from "next/navigation"
 
 const formSchema = z.object({
   email: z.email("Endereço de e-mail inválido."),
-  password: z
-    .string()
-    .min(6, "A senha deve ter pelo menos 6 caracteres."),
+  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -60,7 +51,9 @@ export default function LoginForm() {
         return
       }
     } catch {
-      form.setError("root", { message: "Não foi possível entrar. Tente novamente." })
+      form.setError("root", {
+        message: "Não foi possível entrar. Tente novamente.",
+      })
       return
     }
 
@@ -80,12 +73,14 @@ export default function LoginForm() {
   }
 
   return (
-    <Card className="w-full sm:max-w-md">
-      <CardHeader>
-        <CardTitle>Entrar</CardTitle>
-        <CardDescription>Entre com sua conta</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="space-y-8">
+      <header className="space-y-3">
+        <h1 className="page-title">Entrar na sua conta</h1>
+        <p className="text-muted-foreground">
+          Use seu e-mail e sua senha para acessar o MediFlow.
+        </p>
+      </header>
+      <div>
         <form
           id="form-login"
           method="post"
@@ -102,14 +97,20 @@ export default function LoginForm() {
                   <Input
                     {...field}
                     id="form-login-email"
+                    aria-describedby={
+                      fieldState.invalid ? "form-login-email-error" : undefined
+                    }
                     type="email"
                     readOnly={pending}
                     aria-invalid={fieldState.invalid}
-                    placeholder="joao.silva@exemplo.com"
+                    placeholder="nome@exemplo.com"
                     autoComplete="email"
                   />
                   {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+                    <FieldError
+                      id="form-login-email-error"
+                      errors={[fieldState.error]}
+                    />
                   )}
                 </Field>
               )}
@@ -123,6 +124,11 @@ export default function LoginForm() {
                   <Input
                     {...field}
                     id="form-login-password"
+                    aria-describedby={
+                      fieldState.invalid
+                        ? "form-login-password-error"
+                        : undefined
+                    }
                     type="password"
                     readOnly={pending}
                     aria-invalid={fieldState.invalid}
@@ -130,7 +136,10 @@ export default function LoginForm() {
                     autoComplete="current-password"
                   />
                   {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+                    <FieldError
+                      id="form-login-password-error"
+                      errors={[fieldState.error]}
+                    />
                   )}
                 </Field>
               )}
@@ -138,14 +147,24 @@ export default function LoginForm() {
             <FieldError>{errors.root?.message}</FieldError>
           </FieldGroup>
         </form>
-      </CardContent>
-      <CardFooter>
-        <Field orientation="horizontal">
-          <Button type="submit" form="form-login" disabled={pending}>
-            {pending ? "Entrando…" : "Entrar"}
-          </Button>
-        </Field>
-      </CardFooter>
-    </Card>
+        <Button
+          type="submit"
+          form="form-login"
+          className="mt-6 w-full"
+          disabled={pending}
+        >
+          {pending ? "Entrando…" : "Entrar"}
+        </Button>
+      </div>
+      <p className="border-t pt-5 text-sm text-muted-foreground">
+        Ainda não tem conta?{" "}
+        <Link
+          href="/signup"
+          className="rounded-sm font-semibold text-primary underline underline-offset-4"
+        >
+          Criar conta
+        </Link>
+      </p>
+    </div>
   )
 }

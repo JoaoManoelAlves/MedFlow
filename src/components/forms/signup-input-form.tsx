@@ -5,14 +5,7 @@ import { Controller, useForm } from "react-hook-form"
 import * as z from "zod"
 
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import Link from "next/link"
 import {
   Field,
   FieldError,
@@ -29,9 +22,7 @@ const formSchema = z.object({
     .min(2, "O nome deve ter pelo menos 2 caracteres.")
     .max(100, "O nome deve ter no máximo 100 caracteres."),
   email: z.email("Endereço de e-mail inválido."),
-  password: z
-    .string()
-    .min(6, "A senha deve ter pelo menos 6 caracteres."),
+  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -59,8 +50,7 @@ export default function RegisterForm() {
       if (!account) {
         let message = "Não foi possível concluir o cadastro. Tente novamente."
         if (error?.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
-          message =
-            "Não foi possível cadastrar com este e-mail.Já existe uma conta com esse."
+          message = "Já existe uma conta com este e-mail."
         } else if (error?.status === 429) {
           message = "Muitas tentativas de cadastro. Aguarde e tente novamente."
         }
@@ -78,12 +68,14 @@ export default function RegisterForm() {
   }
 
   return (
-    <Card className="w-full sm:max-w-md">
-      <CardHeader>
-        <CardTitle>Seja Bem Vindo</CardTitle>
-        <CardDescription>Crie sua conta</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="space-y-8">
+      <header className="space-y-3">
+        <h1 className="page-title">Crie sua conta</h1>
+        <p className="text-muted-foreground">
+          Preencha os dados abaixo para começar.
+        </p>
+      </header>
+      <div>
         <form
           id="form-register"
           method="post"
@@ -100,13 +92,21 @@ export default function RegisterForm() {
                   <Input
                     {...field}
                     id="form-register-name"
+                    aria-describedby={
+                      fieldState.invalid
+                        ? "form-register-name-error"
+                        : undefined
+                    }
                     readOnly={pending}
                     aria-invalid={fieldState.invalid}
-                    placeholder="João Silva"
+                    placeholder="Seu nome completo"
                     autoComplete="name"
                   />
                   {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+                    <FieldError
+                      id="form-register-name-error"
+                      errors={[fieldState.error]}
+                    />
                   )}
                 </Field>
               )}
@@ -120,14 +120,22 @@ export default function RegisterForm() {
                   <Input
                     {...field}
                     id="form-register-email"
+                    aria-describedby={
+                      fieldState.invalid
+                        ? "form-register-email-error"
+                        : undefined
+                    }
                     type="email"
                     readOnly={pending}
                     aria-invalid={fieldState.invalid}
-                    placeholder="joao.silva@exemplo.com"
+                    placeholder="nome@exemplo.com"
                     autoComplete="email"
                   />
                   {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+                    <FieldError
+                      id="form-register-email-error"
+                      errors={[fieldState.error]}
+                    />
                   )}
                 </Field>
               )}
@@ -137,10 +145,17 @@ export default function RegisterForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-register-password">Senha</FieldLabel>
+                  <FieldLabel htmlFor="form-register-password">
+                    Senha
+                  </FieldLabel>
                   <Input
                     {...field}
                     id="form-register-password"
+                    aria-describedby={
+                      fieldState.invalid
+                        ? "form-register-password-error"
+                        : undefined
+                    }
                     type="password"
                     readOnly={pending}
                     aria-invalid={fieldState.invalid}
@@ -148,7 +163,10 @@ export default function RegisterForm() {
                     autoComplete="new-password"
                   />
                   {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+                    <FieldError
+                      id="form-register-password-error"
+                      errors={[fieldState.error]}
+                    />
                   )}
                 </Field>
               )}
@@ -156,14 +174,24 @@ export default function RegisterForm() {
             <FieldError>{errors.root?.message}</FieldError>
           </FieldGroup>
         </form>
-      </CardContent>
-      <CardFooter>
-        <Field orientation="horizontal">
-          <Button type="submit" form="form-register" disabled={pending}>
-            {pending ? "Cadastrando…" : "Cadastrar"}
-          </Button>
-        </Field>
-      </CardFooter>
-    </Card>
+        <Button
+          type="submit"
+          form="form-register"
+          className="mt-6 w-full"
+          disabled={pending}
+        >
+          {pending ? "Cadastrando…" : "Cadastrar"}
+        </Button>
+      </div>
+      <p className="border-t pt-5 text-sm text-muted-foreground">
+        Já tem uma conta?{" "}
+        <Link
+          href="/signin"
+          className="rounded-sm font-semibold text-primary underline underline-offset-4"
+        >
+          Entrar
+        </Link>
+      </p>
+    </div>
   )
 }
